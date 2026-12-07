@@ -23,6 +23,7 @@ from .const import (
     CONF_CONNECTION,
     CONF_DEVICE_ID,
     CONF_PLANT,
+    CONF_PROTOCOL,
     CONF_REQUEST_DELAY,
     CONF_SCAN_INTERVAL,
     CONF_SERIAL_PORT,
@@ -41,6 +42,7 @@ from .frontend_resource import pending_resource_updates
 from .coordinator import NilanDataUpdateCoordinator
 from .modbus_client import NilanModbusClient
 from .plant import normalize_plant
+from .registry_cleanup import async_cleanup_registry
 from .writes import WriteRejected
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -283,12 +285,39 @@ async def async_setup_entry(hass: HomeAssistant, entry: NilanConfigEntry) -> boo
 
     entry.runtime_data = NilanRuntimeData(client=client, coordinator=coordinator)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    _cleanup_orphaned_entities(hass, entry, coordinator)
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except Exception:
         await coordinator.async_shutdown()
         raise
     return True
+
+
+def _cleanup_orphaned_entities(hass: HomeAssistant, entry: ConfigEntry, coordinator) -> None:
+    """Disable registry rows for entities the current plant no longer creates.
+
+    Runs on every setup, including the reload after options or plant changes.
+    """
+
+    try:
+        from homeassistant.helpers.entity_registry import RegistryEntryDisabler
+
+        disabler = RegistryEntryDisabler.INTEGRATION
+        registry = er.async_get(hass)
+        protocol = int(coordinator.protocol or entry.data.get(CONF_PROTOCOL) or 0)
+        stored = entry.options.get(CONF_PLANT)
+        plant = normalize_plant(stored if isinstance(stored, dict) else None)
+        async_cleanup_registry(
+            registry,
+            er.async_entries_for_config_entry(registry, entry.entry_id),
+            entry=entry,
+            protocol=protocol,
+            plant=plant,
+            integration_disabler=disabler,
+        )
+    except Exception:  # Cleanup must never block setup.
+        _LOGGER.warning("Could not clean up Nilan entity registry entries", exc_info=True)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: NilanConfigEntry) -> bool:

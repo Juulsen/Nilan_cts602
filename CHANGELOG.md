@@ -4,6 +4,14 @@ All notable changes to **Nilan CTS602 by Juulsen** are documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/). During the pre-1.0 development phase, minor releases can add entities and dashboard behaviour while the hardware interface is being verified.
 
+## [Unreleased]
+
+- Entities that the current plant or protocol no longer creates (for example preheater, reheater, circulation pump, frost thermostat, reheater capacity, maximum supply summer/winter and user function 2 when those options are off) are disabled in the entity registry with `disabled_by = integration` at setup and after an options or plant reload. They are not deleted, so names, areas and history stay. A disabled row for such an entity is enabled again when the plant includes it again. Entities that are always created, such as T2, T9 and T10 that Home Assistant disabled by default, are not changed. Nothing is changed when the protocol version is unknown.
+- Setup now treats an optional temperature probe (T2, T9, T10, T15) that reads exactly 0.0 °C as not present, so it no longer counts as a plausible probe.
+- T2, T9 and T10 are unavailable while they read exactly 0.0 °C and supply (T7) and outdoor (T8) differ by more than 2 K. The entity stays registered. The attribute `unavailable_reason` is `zero_reading_unused_sensor`.
+- The controller clock sensor is timezone-aware. The controller stores local wall-clock time without an offset, and the snapshot now stamps it with the Home Assistant time zone, so a winter reading is `+01:00` and a summer reading `+02:00` instead of being read as UTC. The clock sync button still writes Home Assistant local time.
+- The bypass position sensor is unchanged. On protocol 9 it stays unavailable until a motor pulse or a restored position is known.
+
 ## [0.6.1] - 2026-10-07
 
 - The fan rotors are drawn on top of the supplied discs and spin about the fan centre. The blades stay visible, and a fan at 0 % does not spin. Hass updates change only the animation duration, so the centre is kept. The drawings in `frontend/art` are unchanged. Dashboard resource: `/nilan_cts602-static/nilan-card.js?v=0.6.1`.

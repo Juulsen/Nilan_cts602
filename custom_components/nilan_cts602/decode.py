@@ -11,7 +11,7 @@ from Nilan's Modbus table.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, tzinfo
 
 from .alarms import alarm_for_code
 
@@ -21,6 +21,11 @@ TEMP_PLAUSIBLE_MAX = 90.0
 FILTER_ALARM_CODE = 19
 BYPASS_POSITION_PROTOCOL = 11
 FAN_STEP_PROTOCOL = 9
+# Optional temperature inputs that may be unwired on a Comfort.
+OPTIONAL_TEMPERATURE_KEYS = ("t2_inlet", "t9_heater", "t10_external")
+# Supply (T7) and outdoor (T8) must differ by more than this for a 0.0 °C
+# reading on an optional sensor to count as unused.
+UNUSED_ZERO_DELTA_C = 2.0
 
 CONTROL_STATES = {
     0: "off",
@@ -110,6 +115,31 @@ def temperature_plausible(value: float | None) -> bool:
     if value is None:
         return False
     return TEMP_PLAUSIBLE_MIN <= float(value) <= TEMP_PLAUSIBLE_MAX
+
+
+def temperature_present(value: float | None) -> bool:
+    """Plausible probe reading that is not an exact 0.0 °C.
+
+    An unused CTS602 temperature input can read exactly 0.0 °C, which is
+    inside the plausible window. Used when probing optional sensors at setup.
+    """
+
+    return temperature_plausible(value) and float(value) != 0.0
+
+
+def zero_reading_looks_unused(value: float | None, t7: float | None, t8: float | None) -> bool:
+    """True when a reading is exactly 0.0 °C while supply and outdoor are not.
+
+    When supply (T7) and outdoor (T8) differ by more than 2 K, a duct sensor
+    reading of exactly 0.0 °C is treated as an unused input rather than a real
+    measurement.
+    """
+
+    if value is None or float(value) != 0.0:
+        return False
+    if t7 is None or t8 is None:
+        return False
+    return abs(float(t7) - float(t8)) > UNUSED_ZERO_DELTA_C
 
 
 def decode_ascii(words: list[int] | tuple[int, ...]) -> str:
@@ -250,8 +280,14 @@ def decode_clock(
     day: int | None,
     month: int | None,
     year: int | None,
+    tz: tzinfo | None = None,
 ) -> datetime | None:
-    """Controller clock from holding registers 300..305. Local, naive."""
+    """Controller clock from holding registers 300..305.
+
+    The six registers are the controller's local wall-clock time and carry no
+    offset. Pass the Home Assistant time zone as ``tz`` so the result is
+    timezone-aware local time. Without ``tz`` the result stays naive.
+    """
 
     if None in (second, minute, hour, day, month, year):
         return None
@@ -259,7 +295,7 @@ def decode_clock(
     if full_year < 100:
         full_year += 2000
     try:
-        return datetime(full_year, int(month), int(day), int(hour), int(minute), int(second))
+        return datetime(full_year, int(month), int(day), int(hour), int(minute), int(second), tzinfo=tz)
     except (TypeError, ValueError):
         return None
 
@@ -403,15 +439,32 @@ def build_snapshot(
     plant: dict,
     external_room: float | None = None,
     bypass: BypassState | None = None,
+    clock_tz: tzinfo | None = None,
 ) -> dict:
-    """Decode a register image into entity points. Missing keys are omitted."""
+    """Decode a register image into entity points. Missing keys are omitted.
+
+    ``clock_tz`` is the local time zone of the controller clock (the Home
+    Assistant time zone). It makes ``controller_time`` timezone-aware.
+    """
 
     points: dict[str, dict] = {}
     t_values = {address: _temp(_get(inputs, address)) for address in range(200, 217)}
 
     def add_temp(key: str, address: int) -> None:
         value = t_values.get(address)
-        points[key] = _point(value, available=value is not None, plausible=temperature_plausible(value))
+        available = value is not None
+        extra: dict[str, object] = {}
+        if key in OPTIONAL_TEMPERATURE_KEYS and zero_reading_looks_unused(
+            value, t_values.get(207), t_values.get(208)
+        ):
+            available = False
+            extra["unavailable_reason"] = "zero_reading_unused_sensor"
+        points[key] = _point(
+            value,
+            available=available,
+            plausible=temperature_plausible(value),
+            **extra,
+        )
 
     add_temp("t0_controller", 200)
     add_temp("t2_inlet", 202)
@@ -603,6 +656,7 @@ def build_snapshot(
         _get(holdings, 303),
         _get(holdings, 304),
         _get(holdings, 305),
+        tz=clock_tz,
     )
     if any(addr in holdings for addr in range(300, 306)):
         points["controller_time"] = _point(
