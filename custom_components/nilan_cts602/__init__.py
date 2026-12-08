@@ -39,7 +39,7 @@ from .const import (
     VERSION,
 )
 from .frontend_resource import pending_resource_updates
-from .coordinator import NilanDataUpdateCoordinator
+from .coordinator import NilanDataUpdateCoordinator, log_clock_zone_once
 from .modbus_client import NilanModbusClient
 from .plant import normalize_plant
 from .registry_cleanup import async_cleanup_registry
@@ -277,6 +277,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NilanConfigEntry) -> boo
         client=client,
         update_interval=timedelta(seconds=interval),
     )
+    log_clock_zone_once(hass)
     try:
         await coordinator.async_config_entry_first_refresh()
     except ConfigEntryNotReady:
