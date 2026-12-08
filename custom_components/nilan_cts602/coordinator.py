@@ -27,27 +27,42 @@ _LOGGER = logging.getLogger(__name__)
 
 
 def configured_clock_zone(hass) -> tzinfo:
-    """Time zone stamped onto the controller's wall clock.
+    """Zone for the controller's wall-clock digits.
 
-    ``dt_util.get_default_time_zone()`` is ``lru_cache``'d. A call made before
-    Home Assistant applies ``time_zone`` caches UTC, and later calls keep
-    returning that. ``dt_util.now()`` reads the live default instead, so
-    ``now()`` can be ``+01:00`` while ``get_default_time_zone()`` is still
-    UTC. The name on ``hass.config`` is the zone the user set.
+    The CTS602 stores local time with no offset. ``get_default_time_zone()``
+    is ``lru_cache``'d and can stay on UTC after ``now()`` is already
+    ``+01:00``. Attaching that UTC labels the digits as UTC. Use the name
+    from ``hass.config.time_zone`` instead.
     """
+
+    from zoneinfo import ZoneInfo
 
     from homeassistant.util import dt as dt_util
 
-    config = getattr(hass, "config", None)
-    name = getattr(config, "time_zone", None) if config is not None else None
-    if name:
-        zone = dt_util.get_time_zone(str(name))
-        if zone is not None:
-            return zone
-    current = dt_util.now()
-    if current.tzinfo is not None:
-        return current.tzinfo
-    return dt_util.UTC
+    name = str(hass.config.time_zone)
+    zone = dt_util.get_time_zone(name)
+    if zone is not None:
+        return zone
+    return ZoneInfo(name)
+
+
+def log_clock_zone_once(hass) -> None:
+    """One setup line so the loaded version and clock zone are visible."""
+
+    from .const import VERSION
+
+    zone = configured_clock_zone(hass)
+    name = str(hass.config.time_zone)
+    offset = datetime.now(zone).strftime("%z")
+    _LOGGER.info(
+        "Nilan CTS602 %s controller_time uses hass.config.time_zone=%s "
+        "(%s, offset %s). Dashboard resource /nilan_cts602-static/nilan-card.js?v=%s",
+        VERSION,
+        name,
+        getattr(zone, "key", zone),
+        offset,
+        VERSION,
+    )
 
 
 class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
@@ -75,6 +90,7 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
         self._holdings: dict[int, int] = {}
         self._bypass = BypassState()
         self._cycle = 0
+        self._clock_logged = False
 
     async def _async_setup(self) -> None:
         try:
@@ -160,6 +176,14 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             plant=self._plant(),
             clock_tz=configured_clock_zone(self.hass),
         )
+        if not self._clock_logged:
+            self._clock_logged = True
+            point = (snapshot.get("points") or {}).get("controller_time") or {}
+            _LOGGER.info(
+                "Nilan CTS602 controller_time H300-H305 (second, minute, hour, day, month, year)=%s decoded=%s",
+                [self._holdings.get(address) for address in range(300, 306)],
+                point.get("value"),
+            )
         if not snapshot.get("sw_version"):
             snapshot["sw_version"] = self.entry.data.get(CONF_SW_VERSION)
         plant = self._plant()

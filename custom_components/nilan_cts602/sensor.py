@@ -11,11 +11,10 @@ from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime, UnitO
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.util import dt as dt_util
 
 from .catalog import OPTION_LISTS, entity_enabled_default, iter_entities
 from .const import CONF_PROBES
-from .coordinator import NilanDataUpdateCoordinator
+from .coordinator import NilanDataUpdateCoordinator, configured_clock_zone
 from .entity import NilanEntity, plant_from_entry
 
 PARALLEL_UPDATES = 0
@@ -67,15 +66,13 @@ class NilanSensor(NilanEntity, SensorEntity):
         if not point:
             return None
         value = point.get("value")
-        if self.spec.device_class == "timestamp" and isinstance(value, str):
-            parsed = datetime.fromisoformat(value)
-            if parsed.tzinfo is None:
-                # Same source as the snapshot. get_default_time_zone() can
-                # stay cached at UTC after Home Assistant has applied the
-                # configured zone; now() follows that zone.
-                zone = dt_util.now().tzinfo or dt_util.UTC
-                parsed = parsed.replace(tzinfo=zone)
-            return parsed
+        if self.spec.key == "controller_time" and isinstance(value, str):
+            # The registers are local wall-clock digits. A string that is
+            # already +00:00 has had UTC attached to those digits; do not
+            # keep it and do not call as_utc on the naive value.
+            wall = datetime.fromisoformat(value).replace(tzinfo=None)
+            zone = configured_clock_zone(self.coordinator.hass)
+            return wall.replace(tzinfo=zone)
         return value
 
 

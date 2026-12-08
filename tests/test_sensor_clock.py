@@ -129,6 +129,10 @@ def _install_stubs() -> None:
         def __class_getitem__(cls, item):
             return cls
 
+        @property
+        def unique_id(self):
+            return getattr(self, "_attr_unique_id", None)
+
     coordinator_mod.DataUpdateCoordinator = DataUpdateCoordinator
     coordinator_mod.UpdateFailed = UpdateFailed
     coordinator_mod.CoordinatorEntity = CoordinatorEntity
@@ -192,31 +196,73 @@ class ControllerTimeSensorTests(unittest.TestCase):
         coordinator = types.SimpleNamespace(
             data=snapshot,
             last_update_success=True,
+            hass=_Hass(),
         )
         return NilanSensor(coordinator, _Entry(), spec)
 
-    def test_native_value_converts_copenhagen_wall_clock_to_utc_state(self) -> None:
-        self.assertIs(configured_clock_zone(_Hass()).key, "Europe/Copenhagen")
-        # The cached getter the old coordinator used is still UTC.
+    def test_native_value_restamps_utc_labeled_wall_clock(self) -> None:
+        """Live 0.6.3: state digits were local time with +00:00.
+
+        now() was +01:00 and get_default_time_zone() stays UTC. The sensor
+        must label the digits with hass.config.time_zone anyway.
+        """
+
         from homeassistant.util import dt as dt_util
 
-        self.assertIs(dt_util.get_default_time_zone(), UTC)
+        dt_util.now = lambda: datetime(2026, 12, 8, 20, 38, 46, tzinfo=UTC)
+        dt_util.get_default_time_zone = lambda: UTC
+        self.assertEqual(str(_Hass().config.time_zone), "Europe/Copenhagen")
+
+        snapshot = {
+            "points": {
+                "controller_time": {
+                    "value": "2026-12-08T20:39:03+00:00",
+                    "available": True,
+                    "attributes": {},
+                }
+            }
+        }
+        sensor = self._sensor_for("controller_time", snapshot)
+        self.assertEqual(sensor.unique_id, "modbus_tcp:10.0.0.30:502:10_controller_time")
+        native = sensor.native_value
+        self.assertEqual(native.isoformat(timespec="seconds"), "2026-12-08T20:39:03+01:00")
+        self.assertEqual(_ha_timestamp_state(native), "2026-12-08T19:39:03+00:00")
+
+        naive = {
+            "points": {
+                "controller_time": {
+                    "value": "2026-12-08T20:39:03",
+                    "available": True,
+                    "attributes": {},
+                }
+            }
+        }
+        native_naive = self._sensor_for("controller_time", naive).native_value
+        self.assertEqual(native_naive.isoformat(timespec="seconds"), "2026-12-08T20:39:03+01:00")
+        self.assertEqual(_ha_timestamp_state(native_naive), "2026-12-08T19:39:03+00:00")
+
+    def test_snapshot_then_native_value_uses_configured_zone(self) -> None:
+        from homeassistant.util import dt as dt_util
+
+        dt_util.now = lambda: datetime(2026, 12, 8, 20, 38, 46, tzinfo=UTC)
+        dt_util.get_default_time_zone = lambda: UTC
+        self.assertIs(configured_clock_zone(_Hass()).key, "Europe/Copenhagen")
 
         coordinator = NilanDataUpdateCoordinator.__new__(NilanDataUpdateCoordinator)
         coordinator.hass = _Hass()
         coordinator.entry = _Entry()
         coordinator._inputs = {}
-        coordinator._holdings = {300: 26, 301: 12, 302: 20, 303: 8, 304: 12, 305: 26}
+        coordinator._holdings = {300: 3, 301: 39, 302: 20, 303: 8, 304: 12, 305: 26}
         coordinator._bypass = BypassState()
+        coordinator._clock_logged = False
         snapshot = coordinator._snapshot(9)
 
         sensor = self._sensor_for("controller_time", snapshot)
+        self.assertEqual(sensor.unique_id, "modbus_tcp:10.0.0.30:502:10_controller_time")
         native = sensor.native_value
-        self.assertIsInstance(native, datetime)
-        self.assertEqual(native.isoformat(timespec="seconds"), "2026-12-08T20:12:26+01:00")
+        self.assertEqual(native.isoformat(timespec="seconds"), "2026-12-08T20:39:03+01:00")
         self.assertEqual(native.utcoffset(), timedelta(hours=1))
-        # Home Assistant's timestamp state is that instant in UTC.
-        self.assertEqual(_ha_timestamp_state(native), "2026-12-08T19:12:26+00:00")
+        self.assertEqual(_ha_timestamp_state(native), "2026-12-08T19:39:03+00:00")
 
     def test_unused_t2_is_unavailable_without_a_hidden_attribute(self) -> None:
         coordinator = NilanDataUpdateCoordinator.__new__(NilanDataUpdateCoordinator)
@@ -225,6 +271,7 @@ class ControllerTimeSensorTests(unittest.TestCase):
         coordinator._inputs = {202: 0, 207: 2150, 208: 450}
         coordinator._holdings = {}
         coordinator._bypass = BypassState()
+        coordinator._clock_logged = False
         snapshot = coordinator._snapshot(9)
         sensor = self._sensor_for("t2_inlet", snapshot)
         self.assertFalse(sensor.available)
