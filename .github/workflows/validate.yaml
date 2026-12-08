@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # Minute changed so a push to main re-enables this workflow after
+    # Minute is 23, not 17. That change re-enabled this workflow after
     # GitHub set it to disabled_inactivity (public repo, 60 days quiet).
     - cron: "23 5 * * 1"
 
