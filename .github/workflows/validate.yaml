@@ -4,7 +4,9 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "17 5 * * 1"
+    # Minute changed so a push to main re-enables this workflow after
+    # GitHub set it to disabled_inactivity (public repo, 60 days quiet).
+    - cron: "23 5 * * 1"
 
 permissions:
   contents: read

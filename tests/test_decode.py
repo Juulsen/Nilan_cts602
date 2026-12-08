@@ -417,3 +417,99 @@ class TranslationContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ControllerClockTimeZoneTests(unittest.TestCase):
+    def setUp(self) -> None:
+        from zoneinfo import ZoneInfo
+
+        self.cph = ZoneInfo("Europe/Copenhagen")
+
+    def test_decode_clock_without_tz_stays_naive(self) -> None:
+        clock = decode_clock(33, 37, 12, 7, 12, 26)
+        self.assertIsNone(clock.tzinfo)
+        self.assertEqual(clock.isoformat(), "2026-12-07T12:37:33")
+
+    def test_decode_clock_winter_offset(self) -> None:
+        clock = decode_clock(33, 37, 12, 7, 12, 26, tz=self.cph)
+        self.assertEqual(clock.isoformat(), "2026-12-07T12:37:33+01:00")
+        self.assertEqual(clock.astimezone(UTC).isoformat(), "2026-12-07T11:37:33+00:00")
+
+    def test_decode_clock_summer_offset(self) -> None:
+        clock = decode_clock(0, 0, 12, 7, 7, 26, tz=self.cph)
+        self.assertEqual(clock.isoformat(), "2026-07-07T12:00:00+02:00")
+        self.assertEqual(clock.astimezone(UTC).isoformat(), "2026-07-07T10:00:00+00:00")
+
+    def test_snapshot_controller_time_carries_local_offset(self) -> None:
+        holdings = {300: 33, 301: 37, 302: 12, 303: 7, 304: 12, 305: 26}
+        winter = build_snapshot(
+            inputs={},
+            holdings=holdings,
+            protocol=9,
+            bypass_position="unknown",
+            plant=normalize_plant({}),
+            clock_tz=self.cph,
+        )
+        self.assertEqual(winter["points"]["controller_time"]["value"], "2026-12-07T12:37:33+01:00")
+        summer = build_snapshot(
+            inputs={},
+            holdings={**holdings, 303: 7, 304: 7},
+            protocol=9,
+            bypass_position="unknown",
+            plant=normalize_plant({}),
+            clock_tz=self.cph,
+        )
+        self.assertEqual(summer["points"]["controller_time"]["value"], "2026-07-07T12:37:33+02:00")
+
+    def test_snapshot_without_tz_keeps_naive_clock(self) -> None:
+        snapshot = build_snapshot(
+            inputs={},
+            holdings={300: 33, 301: 37, 302: 12, 303: 7, 304: 12, 305: 26},
+            protocol=9,
+            bypass_position="unknown",
+            plant=normalize_plant({}),
+        )
+        self.assertEqual(snapshot["points"]["controller_time"]["value"], "2026-12-07T12:37:33")
+
+
+class UnusedSensorTests(unittest.TestCase):
+    def test_temperature_present_rejects_exact_zero(self) -> None:
+        from nilan_cts602.decode import temperature_present
+
+        self.assertFalse(temperature_present(0.0))
+        self.assertFalse(temperature_present(None))
+        self.assertFalse(temperature_present(-40.0))
+        self.assertTrue(temperature_present(0.01))
+        self.assertTrue(temperature_present(4.5))
+        # The plausible window itself is unchanged.
+        self.assertTrue(temperature_plausible(0.0))
+
+    def _snapshot(self, t2: int, t7: int, t8: int) -> dict:
+        return build_snapshot(
+            inputs={202: t2, 207: t7, 208: t8},
+            holdings={},
+            protocol=9,
+            bypass_position="unknown",
+            plant=normalize_plant({}),
+        )["points"]
+
+    def test_t2_zero_is_unavailable_when_t7_t8_differ(self) -> None:
+        points = self._snapshot(0, 2150, 450)
+        t2 = points["t2_inlet"]
+        self.assertFalse(t2["available"])
+        self.assertEqual(t2["value"], 0.0)
+        self.assertEqual(t2["attributes"]["unavailable_reason"], "zero_reading_unused_sensor")
+
+    def test_t2_zero_stays_available_when_t7_t8_are_close(self) -> None:
+        points = self._snapshot(0, 100, 250)
+        self.assertTrue(points["t2_inlet"]["available"])
+        self.assertNotIn("unavailable_reason", points["t2_inlet"]["attributes"])
+
+    def test_nonzero_t2_is_not_affected(self) -> None:
+        points = self._snapshot(30, 2150, 450)
+        self.assertTrue(points["t2_inlet"]["available"])
+        self.assertEqual(points["t2_inlet"]["value"], 0.3)
+
+    def test_core_sensors_are_not_guarded(self) -> None:
+        points = self._snapshot(0, 0, 450)
+        self.assertTrue(points["t7_supply"]["available"])

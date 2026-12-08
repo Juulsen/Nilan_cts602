@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from .const import MODEL_NAME_COMFORT, MODEL_TYPE_COMFORT
-from .decode import decode_software, scale_temperature, temperature_plausible
+from .decode import decode_software, scale_temperature, temperature_present
 from .modbus_client import NilanModbusClient, NilanModbusError, NilanReadError
 
 
@@ -47,7 +47,7 @@ async def read_identity(client: NilanModbusClient) -> dict:
             "t10": scale_temperature(temps[10]),
             "t15": scale_temperature(temps[15]),
         }
-        probes = {key: temperature_plausible(value) for key, value in decoded.items()}
+        probes = {key: temperature_present(value) for key, value in decoded.items()}
 
     return {
         "model_type": model_type,

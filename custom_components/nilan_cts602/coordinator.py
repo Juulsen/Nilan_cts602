@@ -127,6 +127,8 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             self.async_set_updated_data(self._snapshot(self.protocol))
 
     def _snapshot(self, protocol: int) -> dict:
+        from homeassistant.util import dt as dt_util
+
         snapshot = build_snapshot(
             inputs=self._inputs,
             holdings=self._holdings,
@@ -134,6 +136,7 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             bypass_position=self._bypass.position,
             bypass=self._bypass,
             plant=self._plant(),
+            clock_tz=dt_util.get_default_time_zone(),
         )
         if not snapshot.get("sw_version"):
             snapshot["sw_version"] = self.entry.data.get(CONF_SW_VERSION)
