@@ -4,6 +4,22 @@ All notable changes to **Nilan CTS602 by Juulsen** are documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/). During the pre-1.0 development phase, minor releases can add entities and dashboard behaviour while the hardware interface is being verified.
 
+## [0.6.3] - 2026-12-08
+
+- The controller clock uses the time zone from the Home Assistant configuration (`hass.config.time_zone`), not `dt_util.get_default_time_zone()`. That helper is cached. A call before Home Assistant applies the configured zone keeps returning UTC, while `dt_util.now()` already follows the zone, so a wall clock of 20:12 in Europe/Copenhagen was stored as `20:12:26+00:00`. Home Assistant keeps timestamp states in UTC, so the state is now `19:12:26+00:00` (shown locally as 20:12). The clock-sync button is unchanged.
+- T2, T9 and T10 stay unavailable on an exact 0.0 °C reading when |T7 − T8| > 2 K. There is no `unavailable_reason` attribute. Home Assistant does not show attributes while an entity is unavailable, so publishing one did not appear in the UI. The entity stays registered.
+- Entity ids for a plant without preheater, reheater or options board use the Home Assistant object id, which is the English name. The unique-id key is different. On protocol 9 the disabled rows end with:
+  - `binary_sensor.<device>_preheater_active` (unique key `preheater`)
+  - `binary_sensor.<device>_reheater_active` (unique key `reheater`)
+  - `binary_sensor.<device>_circulation_pump` (unique key `circulation_pump`)
+  - `binary_sensor.<device>_frost_thermostat` (unique key `frost_thermostat`)
+  - `sensor.<device>_reheater_capacity` (unique key `reheater_capacity`)
+  - `number.<device>_maximum_supply_summer` (unique key `ctrl_supply_max_summer`)
+  - `number.<device>_maximum_supply_winter` (unique key `ctrl_supply_max_winter`)
+  - `sensor.<device>_user_function_2` (unique key `user_function_2_type`)
+  `<device>` is the slug of the device name. They are disabled (`disabled_by: integration`), not deleted.
+- The dashboard drawings are unchanged. `NILAN_VERSION` is `0.6.3` so it matches `manifest.json`. The Lovelace resource is `/nilan_cts602-static/nilan-card.js?v=0.6.3`.
+
 ## [0.6.2] - 2026-12-08
 
 - Orphaned entity-registry rows are **disabled**, not deleted. When the current plant or protocol no longer creates an entity, setup sets `disabled_by` to `integration` (`RegistryEntryDisabler.INTEGRATION`). Names, areas and history stay. Nothing is removed. A row the integration disabled is enabled again when that entity is back in the keep-set and a plant option or the protocol can hide it. Always-created entities (including T2, T9 and T10, which Home Assistant disables by default when no probe was seen) and rows the user disabled are left alone. Nothing is changed when the protocol version is unknown.

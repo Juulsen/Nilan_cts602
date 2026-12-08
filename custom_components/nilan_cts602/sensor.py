@@ -70,7 +70,11 @@ class NilanSensor(NilanEntity, SensorEntity):
         if self.spec.device_class == "timestamp" and isinstance(value, str):
             parsed = datetime.fromisoformat(value)
             if parsed.tzinfo is None:
-                parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
+                # Same source as the snapshot. get_default_time_zone() can
+                # stay cached at UTC after Home Assistant has applied the
+                # configured zone; now() follows that zone.
+                zone = dt_util.now().tzinfo or dt_util.UTC
+                parsed = parsed.replace(tzinfo=zone)
             return parsed
         return value
 

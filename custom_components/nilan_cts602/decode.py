@@ -453,17 +453,16 @@ def build_snapshot(
     def add_temp(key: str, address: int) -> None:
         value = t_values.get(address)
         available = value is not None
-        extra: dict[str, object] = {}
         if key in OPTIONAL_TEMPERATURE_KEYS and zero_reading_looks_unused(
             value, t_values.get(207), t_values.get(208)
         ):
+            # Unavailable on purpose. Home Assistant does not show attributes
+            # while an entity is unavailable, so the reason is not published.
             available = False
-            extra["unavailable_reason"] = "zero_reading_unused_sensor"
         points[key] = _point(
             value,
             available=available,
             plausible=temperature_plausible(value),
-            **extra,
         )
 
     add_temp("t0_controller", 200)

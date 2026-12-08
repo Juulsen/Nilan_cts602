@@ -498,12 +498,11 @@ class UnusedSensorTests(unittest.TestCase):
         t2 = points["t2_inlet"]
         self.assertFalse(t2["available"])
         self.assertEqual(t2["value"], 0.0)
-        self.assertEqual(t2["attributes"]["unavailable_reason"], "zero_reading_unused_sensor")
+        self.assertNotIn("unavailable_reason", t2["attributes"])
 
     def test_t2_zero_stays_available_when_t7_t8_are_close(self) -> None:
         points = self._snapshot(0, 100, 250)
         self.assertTrue(points["t2_inlet"]["available"])
-        self.assertNotIn("unavailable_reason", points["t2_inlet"]["attributes"])
 
     def test_nonzero_t2_is_not_affected(self) -> None:
         points = self._snapshot(30, 2150, 450)
