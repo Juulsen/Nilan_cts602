@@ -10,7 +10,7 @@ cycle, so the shared gateway is not polled harder than it needs to be.
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -24,6 +24,30 @@ from .plant import normalize_plant
 from .settings import decode_raw, describe_value, iter_settings, plan_write
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def configured_clock_zone(hass) -> tzinfo:
+    """Time zone stamped onto the controller's wall clock.
+
+    ``dt_util.get_default_time_zone()`` is ``lru_cache``'d. A call made before
+    Home Assistant applies ``time_zone`` caches UTC, and later calls keep
+    returning that. ``dt_util.now()`` reads the live default instead, so
+    ``now()`` can be ``+01:00`` while ``get_default_time_zone()`` is still
+    UTC. The name on ``hass.config`` is the zone the user set.
+    """
+
+    from homeassistant.util import dt as dt_util
+
+    config = getattr(hass, "config", None)
+    name = getattr(config, "time_zone", None) if config is not None else None
+    if name:
+        zone = dt_util.get_time_zone(str(name))
+        if zone is not None:
+            return zone
+    current = dt_util.now()
+    if current.tzinfo is not None:
+        return current.tzinfo
+    return dt_util.UTC
 
 
 class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
@@ -127,8 +151,6 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             self.async_set_updated_data(self._snapshot(self.protocol))
 
     def _snapshot(self, protocol: int) -> dict:
-        from homeassistant.util import dt as dt_util
-
         snapshot = build_snapshot(
             inputs=self._inputs,
             holdings=self._holdings,
@@ -136,7 +158,7 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             bypass_position=self._bypass.position,
             bypass=self._bypass,
             plant=self._plant(),
-            clock_tz=dt_util.get_default_time_zone(),
+            clock_tz=configured_clock_zone(self.hass),
         )
         if not snapshot.get("sw_version"):
             snapshot["sw_version"] = self.entry.data.get(CONF_SW_VERSION)
