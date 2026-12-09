@@ -4,6 +4,13 @@ All notable changes to **Nilan CTS602 by Juulsen** are documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/). During the pre-1.0 development phase, minor releases can add entities and dashboard behaviour while the hardware interface is being verified.
 
+## [0.6.5] - 2026-12-09
+
+- The controller clock state is checked through a Home Assistant config entry, not by calling `native_value` on its own. Holding 300–305 at 04:59:47 on 9 Dec 2026 with `hass.config.time_zone` Europe/Copenhagen must be stored as `2026-12-09T03:59:47+00:00`.
+- `sensor.py` imports `CONCENTRATION_PARTS_PER_MILLION`. Home Assistant 2026.2 removed `UnitOfRatio`, and that import error stopped the sensor platform from loading.
+- The controller clock entity exposes `raw_wall_clock` (the register digits, for example `2026-12-09 04:59:47`), `integration_version` and `tz_used`. Setup logs the version and zone at WARNING, once. Diagnostics include the same clock block and redact the host.
+- `NILAN_VERSION` is `0.6.5` so it matches the manifest. Dashboard resource: `/nilan_cts602-static/nilan-card.js?v=0.6.5`. The drawings are unchanged.
+
 ## [0.6.4] - 2026-12-08
 
 - `controller_time` keeps the controller's wall-clock digits and labels them with `hass.config.time_zone`. On v0.6.3 a reading of 20:39 was stored as `2026-12-08T20:39:03+00:00` while `now()` was `20:38:46+01:00`: the digits were already local time, and UTC had been attached to them. The sensor's `native_value` now does `replace(tzinfo=get_time_zone(hass.config.time_zone))` on those digits, including when the snapshot string is already `+00:00`. Home Assistant then stores `19:39:03+00:00`. The controller clock itself was about 17 seconds ahead of Home Assistant, which is drift, not an hour. Setup logs the loaded version, the zone and the offset once. The first poll logs holding registers 300–305.

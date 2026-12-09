@@ -46,6 +46,7 @@ def _install_stubs() -> None:
     const = _ensure("homeassistant.const")
     ha.const = const
     const.PERCENTAGE = "%"
+    const.CONCENTRATION_PARTS_PER_MILLION = "ppm"
     const.UnitOfTemperature = types.SimpleNamespace(CELSIUS="°C")
     const.UnitOfTime = types.SimpleNamespace(DAYS="d", MINUTES="min")
     const.UnitOfRatio = types.SimpleNamespace(PARTS_PER_MILLION="ppm")
