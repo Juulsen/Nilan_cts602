@@ -15,7 +15,7 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.nilan_cts602.const import DOMAIN
+from custom_components.nilan_cts602.const import DOMAIN, VERSION
 from custom_components.nilan_cts602.diagnostics import async_get_config_entry_diagnostics
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
@@ -91,12 +91,12 @@ async def test_controller_clock_state_is_utc(hass, caplog) -> None:
         f"{entity_id} state {state.state!r} attributes {state.attributes}"
     )
     assert state.attributes["raw_wall_clock"] == "2026-12-09 04:59:47"
-    assert state.attributes["integration_version"] == "0.6.5"
+    assert state.attributes["integration_version"] == VERSION
     assert state.attributes["tz_used"] == "Europe/Copenhagen"
-    assert "Nilan CTS602 0.6.5" in caplog.text
+    assert f"Nilan CTS602 {VERSION}" in caplog.text
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert diagnostics["integration_version"] == "0.6.5"
+    assert diagnostics["integration_version"] == VERSION
     assert diagnostics["config_time_zone"] == "Europe/Copenhagen"
     assert diagnostics["tz_used"] == "Europe/Copenhagen"
     assert diagnostics["raw_holding_h300_h305"] == [47, 59, 4, 9, 12, 26]

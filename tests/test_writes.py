@@ -93,6 +93,65 @@ class WriteAllowlistTests(unittest.TestCase):
         self.assertIn("2100", str(caught.exception))
         self.assertIn("2150", str(caught.exception))
 
+    def test_clock_readback_accepts_four_digit_year_and_ticking_seconds(self):
+        # Live press: wrote [23, 5, 6, 9, 12, 26], read [41, 5, 6, 9, 12, 2026].
+        verify_readback(
+            [23, 5, 6, 9, 12, 26],
+            [41, 5, 6, 9, 12, 2026],
+            tolerance_seconds=18,
+        )
+        with self.assertRaises(ReadbackMismatch):
+            verify_readback(
+                [23, 5, 6, 9, 12, 26],
+                [41, 5, 7, 9, 12, 2026],
+                tolerance_seconds=20,
+            )
+        with self.assertRaises(ReadbackMismatch):
+            verify_readback(
+                [23, 5, 6, 9, 12, 26],
+                [41, 5, 6, 9, 12, 2026],
+                tolerance_seconds=0,
+            )
+        verify_readback([23, 5, 6, 9, 12, 26], [23, 5, 6, 9, 12, 2026])
+
+    def test_clock_words_are_sampled_at_the_next_whole_second(self):
+        import asyncio
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+
+        import nilan_cts602.writes as writes
+
+        if "homeassistant" not in sys.modules:
+            sys.modules["homeassistant"] = types.ModuleType("homeassistant")
+        zone = ZoneInfo("Europe/Copenhagen")
+        first = datetime(2026, 12, 9, 6, 5, 23, 800000, tzinfo=zone)
+        slept = []
+
+        def now():
+            if not slept:
+                return first
+            return first.replace(microsecond=0) + timedelta(seconds=1)
+
+        async def sleep(delay):
+            slept.append(delay)
+
+        dt = types.ModuleType("homeassistant.util.dt")
+        dt.now = now
+        util = sys.modules.get("homeassistant.util")
+        if util is None:
+            util = types.ModuleType("homeassistant.util")
+            sys.modules["homeassistant.util"] = util
+        util.dt = dt
+        sys.modules["homeassistant.util.dt"] = dt
+        original = asyncio.sleep
+        asyncio.sleep = sleep
+        try:
+            words = asyncio.run(writes.clock_words_just_before_write())
+        finally:
+            asyncio.sleep = original
+        self.assertEqual(slept, [0.2])
+        self.assertEqual(words, [24, 5, 6, 9, 12, 26])
+
     def test_alarm_and_forbidden_values(self):
         spec, words = plan_write("ctrl_reset_alarm", 19, plant=self.plant, protocol=9, holdings={})
         self.assertEqual((spec.address, words), (400, [119]))

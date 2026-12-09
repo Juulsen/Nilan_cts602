@@ -149,6 +149,49 @@ class ModbusClientTests(unittest.TestCase):
             asyncio.run(client.async_read("input", 200, 2))
         self.assertEqual(transport.reads, 2)
 
+    def test_clock_is_one_fc16_sampled_inside_the_lock(self):
+        transport = FakeTransport()
+
+        async def fresh():
+            return [24, 5, 6, 9, 12, 26]
+
+        async def read_holding_registers(address, count, device_id):
+            del address, count, device_id
+            words = list(transport.written[300])
+            words[0] = (words[0] + 1) % 60
+            words[5] = 2000 + (words[5] % 100)
+            return _Response(words)
+
+        transport.read_holding_registers = read_holding_registers
+        client = NilanModbusClient(
+            connection="modbus_tcp",
+            host="clock-sync.test",
+            port=502,
+            device_id=10,
+            request_delay=0,
+            retries=1,
+            transport=transport,
+        )
+
+        async def run():
+            import nilan_cts602.modbus_client as modbus_client
+
+            original = modbus_client.clock_words_just_before_write
+            modbus_client.clock_words_just_before_write = fresh
+            try:
+                return await client.async_write_and_read_back(
+                    300,
+                    [1, 2, 3, 4, 5, 6],
+                    settle_seconds=0,
+                )
+            finally:
+                modbus_client.clock_words_just_before_write = original
+
+        stored = asyncio.run(run())
+        self.assertEqual(transport.writes, 1)
+        self.assertEqual(transport.written[300], [24, 5, 6, 9, 12, 26])
+        self.assertEqual(stored, [25, 5, 6, 9, 12, 2026])
+
 
 def PathClient():
     return COMPONENT / "modbus_client.py"

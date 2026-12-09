@@ -20,7 +20,9 @@ from .const import (
     MODEL,
 )
 from .coordinator import NilanDataUpdateCoordinator
+from .modbus_client import NilanModbusError, NilanWriteError
 from .plant import ROOM_SOURCE_NOTE_DA, ROOM_SOURCE_NOTE_EN, normalize_plant
+from .writes import WriteRejected
 
 
 async def write_setting(entity, value) -> dict:
@@ -32,10 +34,8 @@ async def write_setting(entity, value) -> dict:
             value,
             actor=await actor_name(entity.hass, getattr(entity, "_context", None)),
         )
-    except Exception as err:
-        if err.__class__.__name__ in {"WriteRejected", "ForbiddenWrite", "RangeError", "DependencyError", "ReadbackMismatch", "NilanWriteError", "NilanModbusError"}:
-            raise HomeAssistantError(str(err)) from err
-        raise
+    except (WriteRejected, NilanWriteError, NilanModbusError) as err:
+        raise HomeAssistantError(str(err)) from err
 
 
 async def actor_name(hass, context) -> str:

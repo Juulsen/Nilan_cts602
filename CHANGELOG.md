@@ -4,6 +4,13 @@ All notable changes to **Nilan CTS602 by Juulsen** are documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/). During the pre-1.0 development phase, minor releases can add entities and dashboard behaviour while the hardware interface is being verified.
 
+## [0.6.6] - 2026-12-09
+
+- Syncing the controller clock no longer fails when the unit reads the year back as 2026 after a write of 26. The check compares the two datetimes. Seconds may move forward by the time spent on the wire plus a few seconds, because the seconds register is a running counter. A real mismatch is a Home Assistant error with the written and read-back words, not an unhandled exception.
+- The six clock registers are still one FC16. The time is sampled inside the gateway lock, immediately before that write, and rounded to the next whole second. Sampling in the button first froze a timestamp while a poll still held the bus, so the controller kept a second that was about 25 seconds behind the wall clock.
+- CO₂ uses `UnitOfRatio.PARTS_PER_MILLION` (`ppm`). Older cores that only have `CONCENTRATION_PARTS_PER_MILLION` get the same value.
+- Dashboard resource: `/nilan_cts602-static/nilan-card.js?v=0.6.6`. The drawings are unchanged. `NILAN_VERSION` matches the manifest.
+
 ## [0.6.5] - 2026-12-09
 
 - The controller clock state is checked through a Home Assistant config entry, not by calling `native_value` on its own. Holding 300–305 at 04:59:47 on 9 Dec 2026 with `hass.config.time_zone` Europe/Copenhagen must be stored as `2026-12-09T03:59:47+00:00`.
