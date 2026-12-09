@@ -16,7 +16,15 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .catalog import read_blocks
-from .const import CONF_PLANT, CONF_PROTOCOL, CONF_SW_VERSION, DEFAULT_SCAN_INTERVAL, DOMAIN, INTEGRATION_AUTHOR
+from .const import (
+    CONF_PLANT,
+    CONF_PROTOCOL,
+    CONF_SW_VERSION,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    INTEGRATION_AUTHOR,
+    VERSION,
+)
 from .decode import BypassState, build_snapshot, next_bypass
 from .decode import restore_bypass as apply_restored_bypass
 from .modbus_client import NilanModbusClient, NilanModbusError
@@ -54,7 +62,7 @@ def log_clock_zone_once(hass) -> None:
     zone = configured_clock_zone(hass)
     name = str(hass.config.time_zone)
     offset = datetime.now(zone).strftime("%z")
-    _LOGGER.info(
+    _LOGGER.warning(
         "Nilan CTS602 %s controller_time uses hass.config.time_zone=%s "
         "(%s, offset %s). Dashboard resource /nilan_cts602-static/nilan-card.js?v=%s",
         VERSION,
@@ -91,6 +99,7 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
         self._bypass = BypassState()
         self._cycle = 0
         self._clock_logged = False
+        self.clock_debug: dict = {}
 
     async def _async_setup(self) -> None:
         try:
@@ -176,14 +185,6 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             plant=self._plant(),
             clock_tz=configured_clock_zone(self.hass),
         )
-        if not self._clock_logged:
-            self._clock_logged = True
-            point = (snapshot.get("points") or {}).get("controller_time") or {}
-            _LOGGER.info(
-                "Nilan CTS602 controller_time H300-H305 (second, minute, hour, day, month, year)=%s decoded=%s",
-                [self._holdings.get(address) for address in range(300, 306)],
-                point.get("value"),
-            )
         if not snapshot.get("sw_version"):
             snapshot["sw_version"] = self.entry.data.get(CONF_SW_VERSION)
         plant = self._plant()
@@ -214,7 +215,44 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
                 "read_only": False,
             }
         snapshot["author"] = INTEGRATION_AUTHOR
+        self._record_clock(snapshot)
         return snapshot
+
+    def _record_clock(self, snapshot: dict) -> None:
+        """Remember the wall-clock digits and the UTC state for diagnostics."""
+
+        zone = configured_clock_zone(self.hass)
+        registers = [self._holdings.get(address) for address in range(300, 306)]
+        point = (snapshot.get("points") or {}).get("controller_time") or {}
+        raw = point.get("value") if isinstance(point, dict) else None
+        naive = None
+        utc_value = None
+        if isinstance(raw, str) and raw:
+            wall = datetime.fromisoformat(raw).replace(tzinfo=None)
+            naive = wall.strftime("%Y-%m-%d %H:%M:%S")
+            utc_value = wall.replace(tzinfo=zone).astimezone(UTC).isoformat(timespec="seconds")
+            attributes = point.setdefault("attributes", {})
+            attributes["raw_wall_clock"] = naive
+            attributes["integration_version"] = VERSION
+            attributes["tz_used"] = getattr(zone, "key", None) or str(zone)
+        self.clock_debug = {
+            "registers": registers,
+            "naive_wall_clock": naive,
+            "tz_used": getattr(zone, "key", None) or str(zone),
+            "tz_offset": datetime.now(zone).strftime("%z"),
+            "utc_value": utc_value,
+        }
+        if not self._clock_logged:
+            self._clock_logged = True
+            _LOGGER.warning(
+                "Nilan CTS602 %s controller_time H300-H305 "
+                "(second, minute, hour, day, month, year)=%s wall=%s tz=%s utc=%s",
+                VERSION,
+                registers,
+                naive,
+                self.clock_debug["tz_used"],
+                utc_value,
+            )
 
     async def async_write_setting(self, key: str, value, *, actor: str = "") -> dict:
         """Write one allowlisted setting and require the unit to read it back."""

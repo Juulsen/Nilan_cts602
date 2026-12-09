@@ -7,7 +7,14 @@ from __future__ import annotations
 from datetime import datetime
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime, UnitOfRatio
+from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
+
+try:
+    from homeassistant.const import CONCENTRATION_PARTS_PER_MILLION as _PPM
+except ImportError:  # Home Assistant < 2026.2
+    from homeassistant.const import UnitOfRatio
+
+    _PPM = UnitOfRatio.PARTS_PER_MILLION
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.event import async_track_state_change_event
@@ -30,7 +37,7 @@ _DEVICE_CLASS = {
 _UNITS = {
     "°C": UnitOfTemperature.CELSIUS,
     "%": PERCENTAGE,
-    "ppm": UnitOfRatio.PARTS_PER_MILLION,
+    "ppm": _PPM,
     "d": UnitOfTime.DAYS,
     "min": UnitOfTime.MINUTES,
 }
