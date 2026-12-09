@@ -36,7 +36,7 @@ from .const import (
     SERIAL_PARITY,
     SERIAL_STOPBITS,
 )
-from .writes import assert_write_allowed, verify_readback
+from .writes import CLOCK_ADDRESS, assert_write_allowed, clock_words_just_before_write, verify_readback
 
 class _Gateway:
     """Lock and inter-frame clock shared by every client on one bus."""
@@ -274,6 +274,9 @@ class NilanModbusClient:
         """
 
         words = [int(item) & 0xFFFF for item in values]
+        clock = address == CLOCK_ADDRESS and len(words) == 6
+        # The clock words passed in are only a shape check. The six values
+        # that go on the wire are sampled inside the lock, below.
         assert_write_allowed(
             address,
             words,
@@ -284,6 +287,15 @@ class NilanModbusClient:
             await self._pause()
             try:
                 await self.async_connect()
+                if clock:
+                    words = await clock_words_just_before_write()
+                    assert_write_allowed(
+                        address,
+                        words,
+                        experimental_enabled=experimental_enabled,
+                        protocol=protocol,
+                    )
+                started = monotonic()
                 response = await self.transport.write_registers(
                     address,
                     words,
@@ -304,5 +316,9 @@ class NilanModbusClient:
                 raise NilanWriteError(f"Read-back failed for holding {address}") from err
             finally:
                 self._mark_finished()
-        verify_readback(words, stored)
+            elapsed = monotonic() - started
+        if clock:
+            verify_readback(words, stored, tolerance_seconds=elapsed)
+        else:
+            verify_readback(words, stored)
         return stored

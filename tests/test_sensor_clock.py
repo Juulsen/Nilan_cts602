@@ -279,6 +279,30 @@ class ControllerTimeSensorTests(unittest.TestCase):
         self.assertNotIn("unavailable_reason", sensor.extra_state_attributes)
         self.assertEqual(sensor.native_value, 0.0)
 
+    def test_readback_mismatch_is_a_home_assistant_error(self) -> None:
+        import asyncio
+
+        from homeassistant.exceptions import HomeAssistantError
+
+        from nilan_cts602.entity import write_setting
+        from nilan_cts602.writes import ReadbackMismatch
+
+        async def async_write_setting(key, value, actor=None):
+            del key, value, actor
+            raise ReadbackMismatch([23, 5, 6, 9, 12, 26], [41, 5, 6, 9, 12, 2026])
+
+        entity = types.SimpleNamespace(
+            spec=types.SimpleNamespace(key="ctrl_sync_clock"),
+            coordinator=types.SimpleNamespace(async_write_setting=async_write_setting),
+            hass=None,
+            _context=None,
+        )
+        with self.assertRaises(HomeAssistantError) as caught:
+            asyncio.run(write_setting(entity, [1, 2, 3, 4, 5, 6]))
+        text = str(caught.exception)
+        self.assertIn("2026", text)
+        self.assertIn("26", text)
+
 
 if __name__ == "__main__":
     unittest.main()

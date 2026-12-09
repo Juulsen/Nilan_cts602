@@ -10,11 +10,11 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
 
 try:
-    from homeassistant.const import CONCENTRATION_PARTS_PER_MILLION as _PPM
-except ImportError:  # Home Assistant < 2026.2
     from homeassistant.const import UnitOfRatio
 
     _PPM = UnitOfRatio.PARTS_PER_MILLION
+except ImportError:  # Home Assistant 2026.2, before UnitOfRatio returned
+    from homeassistant.const import CONCENTRATION_PARTS_PER_MILLION as _PPM
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.event import async_track_state_change_event

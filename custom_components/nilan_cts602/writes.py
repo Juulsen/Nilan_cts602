@@ -9,6 +9,8 @@ cannot factory-reset the controller or drive the fan relays.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 # Relay and analog outputs. Fan speeds are read from 200/201, never written.
 _OUTPUT_ADDRESSES = frozenset(range(100, 206))
 
@@ -53,7 +55,9 @@ class ReadbackMismatch(WriteRejected):
     def __init__(self, asked: list[int], stored: list[int]) -> None:
         self.asked = list(asked)
         self.stored = list(stored)
-        super().__init__(f"Anlægget gemte {stored} (du bad om {asked})")
+        super().__init__(
+            f"Anlægget gemte ikke værdien. Tilbage læst {list(stored)}, skrevet {list(asked)}."
+        )
 
 
 def _settings():
@@ -138,10 +142,85 @@ def assert_write_allowed(
         raise RangeError(f"Value {value} is outside the allowlist for address {address}")
 
 
-def verify_readback(asked: list[int], stored: list[int]) -> None:
-    """Raise when the controller did not keep the requested words."""
+def _clock_year(value: int) -> int:
+    """Year as 2000–2099. The controller reads 2026 after a write of 26."""
+
+    year = int(value) & 0xFFFF
+    if year >= 2000:
+        return year
+    return 2000 + (year % 100)
+
+
+def clock_datetime(words: list[int]) -> datetime:
+    """Naive datetime from second, minute, hour, day, month, year."""
+
+    second, minute, hour, day, month, year = [int(item) & 0xFFFF for item in words]
+    return datetime(_clock_year(year), month, day, hour, minute, second)
+
+
+def verify_readback(
+    asked: list[int],
+    stored: list[int],
+    *,
+    tolerance_seconds: float = 0,
+) -> None:
+    """Raise when the controller did not keep the requested words.
+
+    A six-word write is the clock. The year may come back as four digits,
+    and the seconds register is a running counter, so the read-back may be
+    a few seconds later than the words just written.
+    """
 
     asked_words = [int(item) & 0xFFFF for item in asked]
     stored_words = [int(item) & 0xFFFF for item in stored]
+    if len(asked_words) == 6 and len(stored_words) == 6:
+        try:
+            asked_at = clock_datetime(asked_words)
+            stored_at = clock_datetime(stored_words)
+        except ValueError as err:
+            raise ReadbackMismatch(asked_words, stored_words) from err
+        # One second of slack behind the written instant, then the time
+        # spent on the wire plus a few seconds of the live seconds counter.
+        limit = max(0.0, float(tolerance_seconds)) + 4.0
+        delta = (stored_at - asked_at).total_seconds()
+        if -1.0 <= delta <= limit:
+            return
+        raise ReadbackMismatch(asked_words, stored_words)
     if asked_words != stored_words:
         raise ReadbackMismatch(asked_words, stored_words)
+
+
+async def clock_words_just_before_write() -> list[int]:
+    """Six clock words sampled at the next whole second.
+
+    Call this only after the gateway lock is held, immediately before the
+    FC16. The button used to sample ``now()`` first and then wait for the
+    poll to release the bus. On this gateway that wait is long enough for
+    the frozen seconds to be tens of seconds behind the wall clock. The
+    CTS602 seconds register then keeps that stale second: a sync that
+    captured second 23 and reached the wire around second 41 left the
+    controller about 25 seconds slow. The year is written as two digits.
+    A later read returns the same year as four digits (26 is stored, 2026
+    is read). The seconds register is not a frozen copy of the write; it
+    is the controller's running counter and is already a little ahead on
+    the read-back.
+    """
+
+    import asyncio
+
+    from homeassistant.util import dt as dt_util
+
+    now = dt_util.now()
+    delay = (1_000_000 - now.microsecond) / 1_000_000
+    if delay < 0.05:
+        delay += 1.0
+    await asyncio.sleep(delay)
+    moment = dt_util.now().replace(microsecond=0)
+    return [
+        int(moment.second),
+        int(moment.minute),
+        int(moment.hour),
+        int(moment.day),
+        int(moment.month),
+        int(moment.year) % 100,
+    ]

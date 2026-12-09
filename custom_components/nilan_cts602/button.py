@@ -33,6 +33,8 @@ class NilanButton(NilanEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         if self.spec.key == "ctrl_sync_clock":
+            # Placeholder words. The Modbus client samples the clock again
+            # inside the gateway lock, immediately before the single FC16.
             value = _clock_words(dt_util.now())
         else:
             value = self.spec.fixed_raw
