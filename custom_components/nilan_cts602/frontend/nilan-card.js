@@ -28,7 +28,7 @@ const el = (tag, text, cls) => {
 
 class NilanCard extends HTMLElement {
   static getConfigElement() { return document.createElement('nilan-cts602-card-editor'); }
-  static getStubConfig() { return { theme: 'light' }; }
+  static getStubConfig() { return { theme: 'auto' }; }
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -71,6 +71,7 @@ class NilanCard extends HTMLElement {
       this.loadPlant();
     }
     if (!this._libs) return;
+    if (this._painted && this.hmiTheme() !== this._paintedTheme) this.applyTheme();
     if (this._painted && !this.entitiesChanged(previous)) return;
     if (this._overlay) {
       this.refreshLive();
@@ -106,8 +107,7 @@ class NilanCard extends HTMLElement {
     return false;
   }
   structureChanged() {
-    return this.hmiTheme() !== this._paintedTheme
-      || this.narrow() !== this._paintedNarrow
+    return this.narrow() !== this._paintedNarrow
       || this.tab !== this._paintedTab
       || JSON.stringify(this.resolvedPlant()) !== this._paintedPlant;
   }
@@ -116,10 +116,18 @@ class NilanCard extends HTMLElement {
   tr(da, en) { return this.lang() === 'da' ? da : en; }
   lang() { return String(this.config?.language || this._hass?.language || 'en').startsWith('da') ? 'da' : 'en'; }
   hmiTheme() {
-    const choice = String(this.config?.theme || 'light');
+    const choice = String(this.config?.theme || 'auto');
     if (choice === 'dark') return 'dark';
     if (choice === 'auto') return this._hass?.themes?.darkMode === true ? 'dark' : 'light';
     return 'light';
+  }
+  // Colours are CSS only, so a theme switch keeps the DOM, scroll and dialogs.
+  applyTheme() {
+    const theme = this.hmiTheme();
+    this.dataset.hmi = theme;
+    const card = this.shadowRoot.querySelector('ha-card');
+    if (card) card.dataset.hmi = theme;
+    this._paintedTheme = theme;
   }
   comma() { return this.lang() === 'da'; }
   isAdmin() { return !!this._hass?.user?.is_admin; }
@@ -921,6 +929,7 @@ const CARD_CSS = `
   --flow-outdoor:#2f6fe0;--flow-extract:#d4533a;--flow-exhaust:#6b5bd0;--flow-supply:#e08a2c;
   --nilan-blade:#e8eaed;--nilan-hub:#1c2328;--nilan-hub-stroke:#f4f7fa
 }
+:host([data-hmi="light"]){color:#1c2830}
 :host([data-hmi="dark"]){
   color:#e7eef4;
   --card-bg:#12181e;
@@ -1030,13 +1039,13 @@ class NilanCardEditor extends HTMLElement {
     if (!this._config) return;
     this.replaceChildren();
     const theme = document.createElement('select');
-    for (const [value, label] of [['light', 'Lys'], ['dark', 'Mørk'], ['auto', 'Auto']]) {
+    for (const [value, label] of [['auto', 'Auto (følger Home Assistant)'], ['light', 'Lys'], ['dark', 'Mørk']]) {
       const option = document.createElement('option');
       option.value = value;
       option.textContent = label;
       theme.append(option);
     }
-    theme.value = this._config.theme || 'light';
+    theme.value = this._config.theme || 'auto';
     theme.onchange = () => this._commit({ theme: theme.value });
     const language = document.createElement('select');
     for (const [value, label] of [['', 'Home Assistant'], ['da', 'Dansk'], ['en', 'English']]) {

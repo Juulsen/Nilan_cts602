@@ -165,11 +165,11 @@ assert.match(bare, /data-sensor="t7_supply"/);
 assert.match(bare, /data-sensor="t3_extract"/);
 assert.match(bare, /data-sensor="t4_exhaust"/);
 assert.match(bare, /data-nilan-damper='1'/);
-assert.match(bare, /<g transform='translate\(236 404\) scale\(1\)'><g class='nilan-rotor' data-part='extract_fan'>/);
-assert.match(bare, /<g transform='translate\(646 236\) scale\(1\)'><g class='nilan-rotor' data-part='supply_fan'>/);
+assert.match(bare, /<g transform='translate\(340 348\) scale\(1\)'><g class='nilan-rotor' data-part='extract_fan'>/);
+assert.match(bare, /<g transform='translate\(838 348\) scale\(1\)'><g class='nilan-rotor' data-part='supply_fan'>/);
 assert.match(bare, /class='nilan-blade'/);
 assert.match(bare, /class='nilan-hub'/);
-assert.doesNotMatch(bare, /class='nd-equip'[^>]*data-part/);
+assert.doesNotMatch(bare, /class='nd-ring[^']*'[^>]*data-part/);
 assert.doesNotMatch(bare, /transform-origin:/);
 assert.doesNotMatch(bare, /data-nilan-damper='1'[^>]*transform=/);
 const fitted = context.NilanDiagram.markup({ preheater: true, reheater: 'electric' }, { bypass: 'open' });
@@ -177,7 +177,7 @@ assert.match(fitted, /Forvarmer/);
 assert.match(fitted, /Eftervarmer/);
 assert.match(fitted, /nilan-option="forvarmer-el"/);
 assert.match(fitted, /nilan-option="eftervarmer-el"/);
-assert.match(fitted, /transform='rotate\(90 454 128\)'/);
+assert.match(fitted, /transform='rotate\(90 600 402\)'/);
 const portrait = context.NilanDiagram.markup(context.NilanPlant.normalize({}), {
   compact: true,
   t7_supply: '19,4 °C',
@@ -185,8 +185,8 @@ const portrait = context.NilanDiagram.markup(context.NilanPlant.normalize({}), {
   reheater: 'Fra',
 });
 assert.match(portrait, /viewBox='0 0 400 760'/);
-assert.match(portrait, /<g transform='translate\(238 305\) scale\(0\.68\)'><g class='nilan-rotor' data-part='extract_fan'>/);
-assert.match(portrait, /<g transform='translate\(42 305\) scale\(0\.68\)'><g class='nilan-rotor' data-part='supply_fan'>/);
+assert.match(portrait, /<g transform='translate\(238 379\) scale\(0\.68\)'><g class='nilan-rotor' data-part='extract_fan'>/);
+assert.match(portrait, /<g transform='translate\(44 379\) scale\(0\.68\)'><g class='nilan-rotor' data-part='supply_fan'>/);
 assert.match(portrait, /preserveAspectRatio='xMidYMid meet'/);
 assert.match(portrait, /width='100%'/);
 assert.match(portrait, /height='auto'/);
@@ -250,6 +250,29 @@ context.NilanDiagram.fit({
 assert.equal(holder['data-state'], 'alarm');
 assert.doesNotMatch(cardSource, /Diagram skaleres/);
 assert.match(cardSource, /themes\?\.darkMode/);
+assert.match(portrait, /class='nd-flag'/);
+
+const Themed = definitions.get('nilan-cts602-card');
+assert.equal(Themed.getStubConfig().theme, 'auto');
+const themed = new Themed();
+themed._libs = true;
+themed.config = { language: 'da', layout: 'desktop' };
+const still = { 'sensor.t8': { state: '12.3', attributes: { nilan_device: 'comfort', register_key: 't8_outdoor' } } };
+const themedHass = (darkMode) => ({ language: 'da', themes: { darkMode }, user: { is_admin: false }, states: still });
+themed.hass = themedHass(false);
+assert.equal(themed.dataset.hmi, 'light');
+const themedPaints = themed.shadowRoot._replacements;
+themed.hass = themedHass(true);
+assert.equal(themed.dataset.hmi, 'dark', 'auto ignores a theme switch without new states');
+assert.equal(themed.shadowRoot.querySelector('ha-card').dataset.hmi, 'dark');
+themed.hass = themedHass(false);
+assert.equal(themed.dataset.hmi, 'light');
+assert.equal(themed.shadowRoot._replacements, themedPaints, 'theme switch rebuilt the DOM');
+for (const [theme, darkMode] of [['light', true], ['dark', false]]) {
+  themed.config = { language: 'da', theme };
+  themed.hass = themedHass(darkMode);
+  assert.equal(themed.hmiTheme(), theme);
+}
 
 assert.equal(context.NilanChart.legendLine('Ude', 12.3, '°C', true), 'Ude 12,3 °C');
 assert.equal(context.NilanChart.legendLine('Outdoor', 12.3, '°C', false), 'Outdoor 12.3 °C');

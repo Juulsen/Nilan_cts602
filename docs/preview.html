@@ -24,22 +24,17 @@
   </style>
 </head>
 <body>
-  <nav id="designs" style="font:600 13px system-ui,sans-serif;text-align:center;margin:0 0 8px"></nav>
   <div id="stage"></div>
   <script src="../custom_components/nilan_cts602/frontend/nilan-plant.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-diagram.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-chart.js"></script>
-  <script>
-    // Temporary toggle for the artwork review: ?design=b swaps in direction B.
-    if (new URLSearchParams(location.search).get('design') === 'b') document.write('<script src="overview-b.js"><\/script>');
-  </script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-wizard.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-settings.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-card.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
-    const themeParam = params.get('theme') || 'light';
-    const theme = ['light', 'dark', 'auto'].includes(themeParam) ? themeParam : 'light';
+    const themeParam = params.get('theme') || 'auto';
+    const theme = ['light', 'dark', 'auto'].includes(themeParam) ? themeParam : 'auto';
     const darkPage = theme === 'dark' || (theme === 'auto' && params.get('dark') === '1');
     const layout = params.get('layout');
     const width = params.get('width') || (layout === 'mobile' ? '390' : '1120');
@@ -141,16 +136,6 @@
       },
       callService() { return Promise.resolve(); },
     };
-
-    for (const [id, name] of [['a', 'Retning A · HMI (kortets standard)'], ['b', 'Retning B · premium (kun preview)']]) {
-      const link = document.createElement('a');
-      const query = new URLSearchParams(location.search);
-      query.set('design', id);
-      link.href = `?${query}`;
-      link.textContent = (params.get('design') || 'a') === id ? `● ${name}` : name;
-      link.style.cssText = 'margin:0 8px;color:#2f7fe0';
-      document.getElementById('designs').append(link);
-    }
 
     const card = document.createElement('nilan-cts602-card');
     document.getElementById('stage').append(card);

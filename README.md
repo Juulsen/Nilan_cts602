@@ -109,12 +109,12 @@ view: graphic
 
 The tabs are **Overblik · Drift & trin · Temperatur & bypass · Fugt & luftkvalitet · Ugeprogram · Filter & alarmer · Service & konfiguration**. An administrator confirms every write. Other users see the values read-only.
 
-`theme` is `light` (default), `dark` or `auto`. The default is the light card even when Home Assistant is dark. `auto` follows the Home Assistant theme. The ventilation drawing stays as supplied.
+`theme` is `auto` (default), `light` or `dark`. `auto` follows the dark or light mode of Home Assistant, and switches with it. `light` and `dark` lock the card and the ventilation drawing to that mode. A card that already has `theme: light` in its configuration stays light until you change it.
 
 ```yaml
 type: custom:nilan-cts602-card
 language: da
-theme: light
+theme: auto
 ```
 
 The first time an administrator opens the card before a room entity is chosen, a banner starts the wizard. T0 is the sensor on the controller board. T10 is an external room sensor in an extract valve. T15 is the user panel; on this installation it sits in the loft, so it is not the living-room temperature. The controller cannot take an external sensor over Modbus.
