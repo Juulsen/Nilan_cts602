@@ -1,2 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 16' width='88' height='16'><text x='44.0' y='12.3' font-size='12px' fill='#bdc1c6' text-anchor='middle' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif' font-weight='500'>Eftervarmer</text></svg>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -60 200 140' width='200' height='140'><rect x='0' y='0' width='90' height='22' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-line,#c5d0dc)' stroke-width='1.5'/><text x='45' y='15' font-size='11px' font-weight='500' text-anchor='middle' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif' style='fill:var(--hmi-muted,#5c6b7a)'>Eftervarmer</text></svg>

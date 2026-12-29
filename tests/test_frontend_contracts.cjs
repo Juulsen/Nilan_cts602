@@ -165,18 +165,18 @@ assert.match(bare, /data-sensor="t7_supply"/);
 assert.match(bare, /data-sensor="t3_extract"/);
 assert.match(bare, /data-sensor="t4_exhaust"/);
 assert.match(bare, /data-nilan-damper='1'/);
-assert.match(bare, /<g transform='translate\(330 360\) scale\(1\.15\)'><g class='nilan-rotor' data-part='extract_fan'>/);
-assert.match(bare, /<g transform='translate\(870 360\) scale\(1\.15\)'><g class='nilan-rotor' data-part='supply_fan'>/);
+assert.match(bare, /<g transform='translate\(330 350\) scale\(1\.15\)'><g class='nilan-rotor' data-part='extract_fan'>/);
+assert.match(bare, /<g transform='translate\(870 350\) scale\(1\.15\)'><g class='nilan-rotor' data-part='supply_fan'>/);
 assert.match(bare, /class='nilan-blade'/);
 assert.match(bare, /class='nilan-hub'/);
-assert.doesNotMatch(bare, /class='c27'[^>]*data-part/);
+assert.doesNotMatch(bare, /class='nd-fanring'[^>]*data-part/);
 assert.doesNotMatch(bare, /transform-origin:/);
 assert.doesNotMatch(bare, /data-nilan-damper='1'[^>]*transform=/);
 const fitted = context.NilanDiagram.markup({ preheater: true, reheater: 'electric' }, { bypass: 'open' });
 assert.match(fitted, /Forvarmer/);
 assert.match(fitted, /Eftervarmer/);
 assert.match(fitted, /forvarmer-el\.svg|nilan-option="forvarmer-el\.svg"/);
-assert.match(fitted, /transform='rotate\(45 600 452\)'/);
+assert.match(fitted, /transform='rotate\(90 600 452\)'/);
 const portrait = context.NilanDiagram.markup(context.NilanPlant.normalize({}), {
   compact: true,
   t7_supply: '19,4 °C',
@@ -184,8 +184,8 @@ const portrait = context.NilanDiagram.markup(context.NilanPlant.normalize({}), {
   reheater: 'Fra',
 });
 assert.match(portrait, /viewBox='0 0 400 760'/);
-assert.match(portrait, /<g transform='translate\(64 545\) scale\(0\.8\)'><g class='nilan-rotor' data-part='extract_fan'>/);
-assert.match(portrait, /<g transform='translate\(64 285\) scale\(0\.8\)'><g class='nilan-rotor' data-part='supply_fan'>/);
+assert.match(portrait, /<g transform='translate\(52 440\) scale\(0\.8\)'><g class='nilan-rotor' data-part='extract_fan'>/);
+assert.match(portrait, /<g transform='translate\(52 196\) scale\(0\.8\)'><g class='nilan-rotor' data-part='supply_fan'>/);
 assert.match(portrait, /preserveAspectRatio='xMidYMid meet'/);
 assert.match(portrait, /width='100%'/);
 assert.match(portrait, /height='auto'/);
@@ -236,7 +236,13 @@ assert.match(cardSource, /chart-empty/);
 assert.match(cardSource, /overflow-wrap:anywhere/);
 assert.match(cardSource, /Ventilation – Nilan Comfort 300 LR/);
 assert.match(cardSource, /--hmi-housing:#1b222c/);
-assert.match(artDesktop, /#1c1c1c/);
+for (const art of [artDesktop, artMobile]) {
+  assert.match(art, /var\(--hmi-ink/);
+  assert.match(art, /var\(--flow-outdoor/);
+}
+for (const key of ['control_state', 'fan_step', 'set_temperature', 'filter_days_left', 't0_controller']) {
+  assert.match(portrait, new RegExp(`data-sensor="${key}"`));
+}
 assert.doesNotMatch(cardSource, /Diagram skaleres/);
 assert.match(cardSource, /themes\?\.darkMode/);
 
