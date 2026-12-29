@@ -4,6 +4,15 @@ All notable changes to **Nilan CTS602 by Juulsen** are documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/). During the pre-1.0 development phase, minor releases can add entities and dashboard behaviour while the hardware interface is being verified.
 
+## [0.7.0] - 2026-12-29
+
+- New overview drawing. On a wide card the unit is a cabinet with four coloured airstreams, temperature cards in the corners, a heat-recovery ring and value cards below. Fan rotation, the bypass damper, the flow chevrons, optional heaters, alarm states and tap-for-history still work.
+- Below 700 px the card has its own simpler layout instead of a scaled-down drawing: temperature cards, fans, then grouped lists for operation and filter.
+- `theme` now defaults to `auto`, which follows the Home Assistant dark mode and switches with it. `light` and `dark` still lock the card. A card that has `theme: light` saved in its configuration stays light until you change it. The card picker used to insert that line.
+- Contrast: value and label text in the drawing is at least 7:1 in both modes. The card heading is no longer light on light when `theme: light` is used in a dark Home Assistant. A new alarm on the narrow layout is readable.
+- The old artwork SVG files in `frontend/art/` are removed. The drawing is built in `nilan-diagram.js`.
+- Dashboard resource: `/nilan_cts602-static/nilan-card.js?v=0.7.0`. `NILAN_VERSION` matches the manifest.
+
 ## [0.6.6] - 2026-12-09
 
 - Syncing the controller clock no longer fails when the unit reads the year back as 2026 after a write of 26. The check compares the two datetimes. Seconds may move forward by the time spent on the wire plus a few seconds, because the seconds register is a running counter. A real mismatch is a Home Assistant error with the written and read-back words, not an unhandled exception.
