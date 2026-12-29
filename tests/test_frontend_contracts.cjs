@@ -169,7 +169,7 @@ assert.match(bare, /<g transform='translate\(236 404\) scale\(1\)'><g class='nil
 assert.match(bare, /<g transform='translate\(646 236\) scale\(1\)'><g class='nilan-rotor' data-part='supply_fan'>/);
 assert.match(bare, /class='nilan-blade'/);
 assert.match(bare, /class='nilan-hub'/);
-assert.doesNotMatch(bare, /class='nd-fanring'[^>]*data-part/);
+assert.doesNotMatch(bare, /class='nd-equip'[^>]*data-part/);
 assert.doesNotMatch(bare, /transform-origin:/);
 assert.doesNotMatch(bare, /data-nilan-damper='1'[^>]*transform=/);
 const fitted = context.NilanDiagram.markup({ preheater: true, reheater: 'electric' }, { bypass: 'open' });
