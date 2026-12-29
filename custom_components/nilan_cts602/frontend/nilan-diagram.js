@@ -1,72 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Juulsen
-/* Overblik embeds the SVG files in art/ verbatim. Live text is an overlay.
- * Colours come from the card's --hmi-* and --flow-* variables. */
+/* Overblik, high-performance HMI style (ISA-101): neutral greys, colour only for
+ * airstream identity and abnormal states. Landscape is a plant schematic; the
+ * portrait layout is a separate, simpler drawing and not a scaled-down plant.
+ * Live values are [data-live] text nodes that the card patches in place. */
 (function (root) {
-  const DESKTOP_SVG = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns='http://www.w3.org/2000/svg' class='nd-art' viewBox='0 0 1200 600' width='1200' height='600' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif'><style>.nd-art{--nilan-blade:var(--hmi-ink,#1c2830);--nilan-hub:var(--hmi-box,#ffffff);--nilan-hub-stroke:var(--hmi-ink,#1c2830)}.nd-bg{fill:var(--hmi-housing,#f7fafc)}.nd-box{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-line,#c5d0dc);stroke-width:1}.nd-cab{fill:none;stroke:var(--hmi-frame,#b7c3d0);stroke-width:1.5;stroke-dasharray:7 6}.nd-h{font-size:17px;font-weight:700;fill:var(--hmi-ink,#1c2830);text-anchor:middle}.nd-s{font-size:12px;fill:var(--hmi-muted,#5c6b7a);text-anchor:middle}.nd-t{font-size:12px;fill:var(--hmi-muted,#5c6b7a);text-anchor:middle;font-weight:500}.nd-l{font-size:12px;fill:var(--hmi-muted,#5c6b7a)}.nd-p{font-size:13px;fill:var(--hmi-ink,#1c2830);font-weight:700}.nd-val{fill:var(--hmi-ink,#1c2830);fill-opacity:.07;stroke:var(--hmi-line,#c5d0dc);stroke-width:1}.nd-hx{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-frame,#b7c3d0);stroke-width:2;stroke-linejoin:round}.nd-plate{stroke:var(--hmi-line,#c5d0dc);stroke-width:1}.nd-fanring{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-frame,#b7c3d0);stroke-width:2.5}.nd-part{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830);stroke-width:1.5}.nd-pleat{fill:none;stroke:var(--hmi-ink,#1c2830);stroke-width:1.4;stroke-linejoin:round}.nd-damper{stroke:var(--hmi-ink,#1c2830);stroke-width:4;stroke-linecap:round}.nd-pin{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830);stroke-width:1.5}.nd-code{font-size:9px;font-weight:700;fill:var(--hmi-ink,#1c2830);text-anchor:middle}.nd-lead{stroke:var(--hmi-muted,#5c6b7a);stroke-width:1.5;stroke-dasharray:3 3}.nd-out{fill:var(--flow-outdoor,#2f6fe0)}.nd-cv-out{fill:none;stroke:var(--flow-outdoor,#2f6fe0);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.nd-ext{fill:var(--flow-extract,#d4533a)}.nd-cv-ext{fill:none;stroke:var(--flow-extract,#d4533a);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.nd-exh{fill:var(--flow-exhaust,#6b5bd0)}.nd-cv-exh{fill:none;stroke:var(--flow-exhaust,#6b5bd0);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.nd-sup{fill:var(--flow-supply,#e08a2c)}.nd-cv-sup{fill:none;stroke:var(--flow-supply,#e08a2c);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.nilan-value{fill:var(--hmi-ink,#1c2830);font-weight:600}</style><rect x='0' y='0' width='1200' height='600' rx='14' class='nd-bg'/><text x='24' y='36' class='nd-p'>Anlæg · modstrømsveksler</text><text x='230' y='36' class='nd-l'>Tryk på en værdi for detaljer/historik</text><text x='736' y='36' class='nd-l' text-anchor='end'>Display</text><rect x='748' y='12' width='428' height='38' rx='8' class='nd-box'/><rect x='752' y='16' width='420' height='30' rx='5' class='nd-val'/><rect x='140' y='62' width='920' height='416' rx='18' class='nd-cab'/><path d='M430,170 L430,452 L770,452 L770,350' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='22'/><path d='M430,170 L430,452 L770,452 L770,350' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='19'/><path d='M430,170 L430,452 L770,452 L770,350' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='19' stroke-opacity='.16'/><path d='M130,170 L470,170' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='44'/><path d='M130,170 L470,170' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='41'/><path d='M130,170 L470,170' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='41' stroke-opacity='.16'/><path d='M730,170 L1070,170' fill='none' stroke-linejoin='round' stroke='var(--flow-extract,#d4533a)' stroke-width='44'/><path d='M730,170 L1070,170' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='41'/><path d='M730,170 L1070,170' fill='none' stroke-linejoin='round' stroke='var(--flow-extract,#d4533a)' stroke-width='41' stroke-opacity='.16'/><path d='M130,350 L470,350' fill='none' stroke-linejoin='round' stroke='var(--flow-exhaust,#6b5bd0)' stroke-width='44'/><path d='M130,350 L470,350' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='41'/><path d='M130,350 L470,350' fill='none' stroke-linejoin='round' stroke='var(--flow-exhaust,#6b5bd0)' stroke-width='41' stroke-opacity='.16'/><path d='M730,350 L1070,350' fill='none' stroke-linejoin='round' stroke='var(--flow-supply,#e08a2c)' stroke-width='44'/><path d='M730,350 L1070,350' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='41'/><path d='M730,350 L1070,350' fill='none' stroke-linejoin='round' stroke='var(--flow-supply,#e08a2c)' stroke-width='41' stroke-opacity='.16'/><polygon points='460,140 530,100 670,100 740,140 740,380 670,420 530,420 460,380' class='nd-hx'/><line x1='534' y1='150' x2='666' y2='150' class='nd-plate'/><line x1='534' y1='166' x2='666' y2='166' class='nd-plate'/><line x1='534' y1='182' x2='666' y2='182' class='nd-plate'/><line x1='534' y1='198' x2='666' y2='198' class='nd-plate'/><line x1='534' y1='214' x2='666' y2='214' class='nd-plate'/><line x1='534' y1='310' x2='666' y2='310' class='nd-plate'/><line x1='534' y1='326' x2='666' y2='326' class='nd-plate'/><line x1='534' y1='342' x2='666' y2='342' class='nd-plate'/><line x1='534' y1='358' x2='666' y2='358' class='nd-plate'/><line x1='534' y1='374' x2='666' y2='374' class='nd-plate'/><line x1='534' y1='390' x2='666' y2='390' class='nd-plate'/><defs><linearGradient id='ndOutSup' gradientUnits='userSpaceOnUse' x1='466' y1='170' x2='734' y2='350'><stop offset='.15' stop-color='var(--flow-outdoor,#2f6fe0)' style='stop-color:var(--flow-outdoor,#2f6fe0)'/><stop offset='.85' stop-color='var(--flow-supply,#e08a2c)' style='stop-color:var(--flow-supply,#e08a2c)'/></linearGradient><linearGradient id='ndExtExh' gradientUnits='userSpaceOnUse' x1='734' y1='170' x2='466' y2='350'><stop offset='.15' stop-color='var(--flow-extract,#d4533a)' style='stop-color:var(--flow-extract,#d4533a)'/><stop offset='.85' stop-color='var(--flow-exhaust,#6b5bd0)' style='stop-color:var(--flow-exhaust,#6b5bd0)'/></linearGradient></defs><path d='M466,170 L532,208 L668,208 L734,350' fill='none' stroke='url(#ndOutSup)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><polyline points='720,345 734,350 737,335' fill='none' stroke='var(--flow-supply,#e08a2c)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><path d='M734,170 L668,312 L532,312 L466,350' fill='none' stroke='url(#ndExtExh)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><polyline points='480,351 466,350 473,338' fill='none' stroke='var(--flow-exhaust,#6b5bd0)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='600' y='130' class='nd-h'>Modstrømsveksler</text><rect x='540' y='228' width='120' height='64' rx='8' class='nd-box'/><rect x='546' y='240' width='108' height='40' rx='6' class='nd-val'/><text x='600' y='402' class='nd-s'>Beregnet varmegenvinding</text><polyline points='154,162 162,170 154,178' class='nd-cv-out'/><polyline points='172,162 180,170 172,178' class='nd-cv-out'/><polyline points='404,162 412,170 404,178' class='nd-cv-out'/><polyline points='1028,162 1020,170 1028,178' class='nd-cv-ext'/><polyline points='1046,162 1038,170 1046,178' class='nd-cv-ext'/><polyline points='784,162 776,170 784,178' class='nd-cv-ext'/><polyline points='162,342 154,350 162,358' class='nd-cv-exh'/><polyline points='180,342 172,350 180,358' class='nd-cv-exh'/><polyline points='412,342 404,350 412,358' class='nd-cv-exh'/><polyline points='1020,342 1028,350 1020,358' class='nd-cv-sup'/><polyline points='1038,342 1046,350 1038,358' class='nd-cv-sup'/><polyline points='792,342 800,350 792,358' class='nd-cv-sup'/><polyline points='425,265.5 430,270.5 435,265.5' class='nd-cv-out'/><polyline points='517.5,447 522.5,452 517.5,457' class='nd-cv-out'/><polyline points='687.5,447 692.5,452 687.5,457' class='nd-cv-out'/><line x1='600' y1='440' x2='600' y2='464' class='nd-damper'/><circle cx='600' cy='452' r='3.5' class='nd-pin'/><text x='600' y='474' class='nd-t'>Bypass</text><rect x='361' y='140' width='18' height='60' rx='3' class='nd-part'/><polyline points='365,145 375,151.25 365,157.5 375,163.75 365,170 375,176.25 365,182.5 375,188.75 365,195' class='nd-pleat'/><text x='370' y='216' class='nd-t'>Filter</text><rect x='821' y='140' width='18' height='60' rx='3' class='nd-part'/><polyline points='825,145 835,151.25 825,157.5 835,163.75 825,170 835,176.25 825,182.5 835,188.75 825,195' class='nd-pleat'/><text x='830' y='216' class='nd-t'>Filter</text><circle cx='330' cy='350' r='41' class='nd-fanring'/><circle cx='870' cy='350' r='41' class='nd-fanring'/><line x1='230' y1='132' x2='230' y2='170' class='nd-lead'/><circle cx='230' cy='170' r='11' class='nd-pin'/><text x='230' y='173.66666666666666' class='nd-code'>T8</text><line x1='998' y1='132' x2='998' y2='170' class='nd-lead'/><circle cx='998' cy='170' r='11' class='nd-pin'/><text x='998' y='173.66666666666666' class='nd-code'>T3</text><line x1='222' y1='394' x2='222' y2='350' class='nd-lead'/><circle cx='222' cy='350' r='11' class='nd-pin'/><text x='222' y='353.6666666666667' class='nd-code'>T4</text><line x1='978' y1='394' x2='978' y2='350' class='nd-lead'/><circle cx='978' cy='350' r='11' class='nd-pin'/><text x='978' y='353.6666666666667' class='nd-code'>T7</text><line x1='890' y1='132' x2='890' y2='170' class='nd-lead'/><circle cx='890' cy='170' r='11' class='nd-pin'/><text x='890' y='173.66666666666666' class='nd-code'>RH</text><rect x='170' y='76' width='120' height='58' rx='8' class='nd-box'/><text x='230.0' y='92' class='nd-t'>Udeluft T8</text><rect x='176' y='99' width='108' height='30' rx='5' class='nd-val'/><rect x='838' y='76' width='104' height='58' rx='8' class='nd-box'/><text x='890.0' y='92' class='nd-t'>Fugt</text><rect x='844' y='99' width='92' height='30' rx='5' class='nd-val'/><rect x='948' y='76' width='104' height='58' rx='8' class='nd-box'/><text x='1000.0' y='92' class='nd-t'>Udsugning T3</text><rect x='954' y='99' width='92' height='30' rx='5' class='nd-val'/><rect x='156' y='394' width='120' height='58' rx='8' class='nd-box'/><text x='216.0' y='410' class='nd-t'>Afkast T4</text><rect x='162' y='417' width='108' height='30' rx='5' class='nd-val'/><rect x='282' y='404' width='136' height='58' rx='8' class='nd-box'/><text x='350.0' y='420' class='nd-t'>Udsugningsventilator</text><rect x='288' y='427' width='124' height='30' rx='5' class='nd-val'/><rect x='794' y='404' width='136' height='58' rx='8' class='nd-box'/><text x='862.0' y='420' class='nd-t'>Indblæsningsventilator</text><rect x='800' y='427' width='124' height='30' rx='5' class='nd-val'/><rect x='936' y='404' width='116' height='58' rx='8' class='nd-box'/><text x='994.0' y='420' class='nd-t'>Indblæsning T7</text><rect x='942' y='427' width='104' height='30' rx='5' class='nd-val'/><rect x='8' y='142' width='120' height='56' rx='10' class='nd-box'/><rect x='22' y='190' width='92' height='4' rx='2' class='nd-out'/><text x='68' y='166' class='nd-h'>Udeluft</text><text x='68' y='183' class='nd-s'>fra det fri</text><rect x='1072' y='142' width='120' height='56' rx='10' class='nd-box'/><rect x='1086' y='190' width='92' height='4' rx='2' class='nd-ext'/><text x='1132' y='166' class='nd-h'>Udsugning</text><text x='1132' y='183' class='nd-s'>fra boligen</text><rect x='8' y='322' width='120' height='56' rx='10' class='nd-box'/><rect x='22' y='370' width='92' height='4' rx='2' class='nd-exh'/><text x='68' y='346' class='nd-h'>Afkast</text><text x='68' y='363' class='nd-s'>til det fri</text><rect x='1072' y='322' width='120' height='56' rx='10' class='nd-box'/><rect x='1086' y='370' width='92' height='4' rx='2' class='nd-sup'/><text x='1132' y='346' class='nd-h'>Indblæsning</text><text x='1132' y='363' class='nd-s'>til boligen</text><rect x='24' y='486' width='570' height='104' rx='10' class='nd-box'/><text x='36' y='504' class='nd-p'>Driftsstatus</text><line x1='24' y1='513' x2='594' y2='513' class='nd-plate'/><text x='34.0' y='533.0' class='nd-l'>Driftstilstand</text><rect x='130.0' y='519' width='171.0' height='20' rx='5' class='nd-val'/><text x='34.0' y='556.0' class='nd-l'>Aktuel drift</text><rect x='130.0' y='542' width='171.0' height='20' rx='5' class='nd-val'/><text x='34.0' y='579.0' class='nd-l'>Ventilatortrin</text><rect x='130.0' y='565' width='171.0' height='20' rx='5' class='nd-val'/><text x='319.0' y='533.0' class='nd-l'>Sommerdrift</text><rect x='415.0' y='519' width='171.0' height='20' rx='5' class='nd-val'/><text x='319.0' y='556.0' class='nd-l'>Alarmer</text><rect x='415.0' y='542' width='171.0' height='20' rx='5' class='nd-val'/><text x='319.0' y='579.0' class='nd-l'>Setpunkt</text><rect x='415.0' y='565' width='171.0' height='20' rx='5' class='nd-val'/><rect x='606' y='486' width='570' height='104' rx='10' class='nd-box'/><text x='618' y='504' class='nd-p'>Filter &amp; service</text><line x1='606' y1='513' x2='1176' y2='513' class='nd-plate'/><text x='616.0' y='533.0' class='nd-l'>Filteradvarsel</text><rect x='718.0' y='519' width='165.0' height='20' rx='5' class='nd-val'/><text x='616.0' y='556.0' class='nd-l'>Dage til skift</text><rect x='718.0' y='542' width='165.0' height='20' rx='5' class='nd-val'/><text x='616.0' y='579.0' class='nd-l'>Dage siden skift</text><rect x='718.0' y='565' width='165.0' height='20' rx='5' class='nd-val'/><text x='901.0' y='533.0' class='nd-l'>Bypass</text><rect x='1003.0' y='519' width='165.0' height='20' rx='5' class='nd-val'/><text x='901.0' y='556.0' class='nd-l'>Styreprint T0</text><rect x='1003.0' y='542' width='165.0' height='20' rx='5' class='nd-val'/></svg>`;
-  const MOBILE_SVG = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns='http://www.w3.org/2000/svg' class='nd-art' viewBox='0 0 400 760' width='400' height='760' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif'><style>.nd-art{--nilan-blade:var(--hmi-ink,#1c2830);--nilan-hub:var(--hmi-box,#ffffff);--nilan-hub-stroke:var(--hmi-ink,#1c2830)}.nd-bg{fill:var(--hmi-housing,#f7fafc)}.nd-box{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-line,#c5d0dc);stroke-width:1}.nd-cab{fill:none;stroke:var(--hmi-frame,#b7c3d0);stroke-width:1.5;stroke-dasharray:7 6}.nd-h{font-size:13px;font-weight:700;fill:var(--hmi-ink,#1c2830);text-anchor:middle}.nd-s{font-size:11px;fill:var(--hmi-muted,#5c6b7a);text-anchor:middle}.nd-t{font-size:11px;fill:var(--hmi-muted,#5c6b7a);text-anchor:middle;font-weight:500}.nd-l{font-size:11px;fill:var(--hmi-muted,#5c6b7a)}.nd-p{font-size:13px;fill:var(--hmi-ink,#1c2830);font-weight:700}.nd-val{fill:var(--hmi-ink,#1c2830);fill-opacity:.07;stroke:var(--hmi-line,#c5d0dc);stroke-width:1}.nd-hx{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-frame,#b7c3d0);stroke-width:2;stroke-linejoin:round}.nd-plate{stroke:var(--hmi-line,#c5d0dc);stroke-width:1}.nd-fanring{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-frame,#b7c3d0);stroke-width:2.5}.nd-part{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830);stroke-width:1.5}.nd-pleat{fill:none;stroke:var(--hmi-ink,#1c2830);stroke-width:1.4;stroke-linejoin:round}.nd-damper{stroke:var(--hmi-ink,#1c2830);stroke-width:4;stroke-linecap:round}.nd-pin{fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830);stroke-width:1.5}.nd-code{font-size:8px;font-weight:700;fill:var(--hmi-ink,#1c2830);text-anchor:middle}.nd-lead{stroke:var(--hmi-muted,#5c6b7a);stroke-width:1.5;stroke-dasharray:3 3}.nd-out{fill:var(--flow-outdoor,#2f6fe0)}.nd-cv-out{fill:none;stroke:var(--flow-outdoor,#2f6fe0);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nd-ext{fill:var(--flow-extract,#d4533a)}.nd-cv-ext{fill:none;stroke:var(--flow-extract,#d4533a);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nd-exh{fill:var(--flow-exhaust,#6b5bd0)}.nd-cv-exh{fill:none;stroke:var(--flow-exhaust,#6b5bd0);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nd-sup{fill:var(--flow-supply,#e08a2c)}.nd-cv-sup{fill:none;stroke:var(--flow-supply,#e08a2c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nilan-value{fill:var(--hmi-ink,#1c2830);font-weight:600}</style><rect x='0' y='0' width='400' height='760' rx='12' class='nd-bg'/><rect x='8' y='6' width='384' height='34' rx='8' class='nd-box'/><text x='18' y='27' class='nd-l'>Display</text><rect x='72' y='10' width='316' height='26' rx='5' class='nd-val'/><path d='M348,392 L18,392 L18,238 L52,238' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='16'/><path d='M348,392 L18,392 L18,238 L52,238' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='13'/><path d='M348,392 L18,392 L18,238 L52,238' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='13' stroke-opacity='.16'/><path d='M52,84 L52,240' fill='none' stroke-linejoin='round' stroke='var(--flow-supply,#e08a2c)' stroke-width='34'/><path d='M52,84 L52,240' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='31'/><path d='M52,84 L52,240' fill='none' stroke-linejoin='round' stroke='var(--flow-supply,#e08a2c)' stroke-width='31' stroke-opacity='.16'/><path d='M348,84 L348,240' fill='none' stroke-linejoin='round' stroke='var(--flow-extract,#d4533a)' stroke-width='34'/><path d='M348,84 L348,240' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='31'/><path d='M348,84 L348,240' fill='none' stroke-linejoin='round' stroke='var(--flow-extract,#d4533a)' stroke-width='31' stroke-opacity='.16'/><path d='M52,346 L52,512' fill='none' stroke-linejoin='round' stroke='var(--flow-exhaust,#6b5bd0)' stroke-width='34'/><path d='M52,346 L52,512' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='31'/><path d='M52,346 L52,512' fill='none' stroke-linejoin='round' stroke='var(--flow-exhaust,#6b5bd0)' stroke-width='31' stroke-opacity='.16'/><path d='M348,346 L348,512' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='34'/><path d='M348,346 L348,512' fill='none' stroke-linejoin='round' stroke='var(--hmi-box,#ffffff)' stroke-width='31'/><path d='M348,346 L348,512' fill='none' stroke-linejoin='round' stroke='var(--flow-outdoor,#2f6fe0)' stroke-width='31' stroke-opacity='.16'/><polygon points='34,238 84,212 316,212 366,238 366,348 316,374 84,374 34,348' class='nd-hx'/><line x1='128' y1='262' x2='272' y2='262' class='nd-plate'/><line x1='128' y1='322' x2='272' y2='322' class='nd-plate'/><defs><linearGradient id='ndOutSup' gradientUnits='userSpaceOnUse' x1='348' y1='348' x2='52' y2='238'><stop offset='.15' stop-color='var(--flow-outdoor,#2f6fe0)' style='stop-color:var(--flow-outdoor,#2f6fe0)'/><stop offset='.85' stop-color='var(--flow-supply,#e08a2c)' style='stop-color:var(--flow-supply,#e08a2c)'/></linearGradient><linearGradient id='ndExtExh' gradientUnits='userSpaceOnUse' x1='348' y1='238' x2='52' y2='348'><stop offset='.15' stop-color='var(--flow-extract,#d4533a)' style='stop-color:var(--flow-extract,#d4533a)'/><stop offset='.85' stop-color='var(--flow-exhaust,#6b5bd0)' style='stop-color:var(--flow-exhaust,#6b5bd0)'/></linearGradient></defs><path d='M348,348 L272,250 L128,250 L52,238' fill='none' stroke='url(#ndOutSup)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><polyline points='63,233 52,238 62,246' fill='none' stroke='var(--flow-supply,#e08a2c)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><path d='M348,238 L272,336 L128,336 L52,348' fill='none' stroke='url(#ndExtExh)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><polyline points='62,340 52,348 63,353' fill='none' stroke='var(--flow-exhaust,#6b5bd0)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='200' y='232' class='nd-h'>Modstrømsveksler</text><rect x='146' y='262' width='108' height='60' rx='8' class='nd-box'/><rect x='152' y='272' width='96' height='40' rx='6' class='nd-val'/><text x='200' y='363' class='nd-s'>Beregnet varmegenvinding</text><polyline points='45,99.5 52,92.5 59,99.5' class='nd-cv-sup'/><polyline points='45,112.5 52,105.5 59,112.5' class='nd-cv-sup'/><polyline points='341,92.5 348,99.5 355,92.5' class='nd-cv-ext'/><polyline points='341,105.5 348,112.5 355,105.5' class='nd-cv-ext'/><polyline points='45,491.5 52,498.5 59,491.5' class='nd-cv-exh'/><polyline points='45,502.5 52,509.5 59,502.5' class='nd-cv-exh'/><polyline points='341,493.5 348,486.5 355,493.5' class='nd-cv-out'/><polyline points='341,506.5 348,499.5 355,506.5' class='nd-cv-out'/><polyline points='252,388 248,392 252,396' class='nd-cv-out'/><polyline points='122,388 118,392 122,396' class='nd-cv-out'/><polyline points='14,357 18,353 22,357' class='nd-cv-out'/><line x1='7' y1='300' x2='29' y2='300' class='nd-damper'/><circle cx='18' cy='300' r='3' class='nd-pin'/><text x='38' y='300' class='nd-t' transform='rotate(-90 38 300)'>Bypass</text><rect x='324' y='194' width='48' height='14' rx='3' class='nd-part'/><polyline points='328,197 333,205 338,197 343,205 348,197 353,205 358,197 363,205 368,197' class='nd-pleat'/><text x='312' y='205' class='nd-t'>Filter</text><rect x='324' y='406' width='48' height='14' rx='3' class='nd-part'/><polyline points='328,409 333,417 338,409 343,417 348,409 353,417 358,409 363,417 368,409' class='nd-pleat'/><text x='312' y='417' class='nd-t'>Filter</text><circle cx='52' cy='196' r='27' class='nd-fanring'/><circle cx='52' cy='440' r='27' class='nd-fanring'/><line x1='52' y1='122' x2='82' y2='106' class='nd-lead'/><circle cx='52' cy='122' r='9' class='nd-pin'/><text x='52' y='125.0' class='nd-code'>T7</text><line x1='348' y1='126' x2='318' y2='106' class='nd-lead'/><circle cx='348' cy='126' r='9' class='nd-pin'/><text x='348' y='129.0' class='nd-code'>T3</text><line x1='348' y1='160' x2='318' y2='156' class='nd-lead'/><circle cx='348' cy='160' r='9' class='nd-pin'/><text x='348' y='163.0' class='nd-code'>RH</text><line x1='52' y1='478' x2='82' y2='491' class='nd-lead'/><circle cx='52' cy='478' r='9' class='nd-pin'/><text x='52' y='481.0' class='nd-code'>T4</text><line x1='348' y1='472' x2='318' y2='491' class='nd-lead'/><circle cx='348' cy='472' r='9' class='nd-pin'/><text x='348' y='475.0' class='nd-code'>T8</text><line x1='79' y1='196' x2='82' y2='196' class='nd-lead'/><line x1='79' y1='440' x2='82' y2='440' class='nd-lead'/><rect x='82' y='82' width='114' height='44' rx='8' class='nd-box'/><text x='139.0' y='95' class='nd-t'>Indblæsning T7</text><rect x='88' y='99' width='102' height='22' rx='5' class='nd-val'/><rect x='82' y='164' width='114' height='44' rx='8' class='nd-box'/><text x='139.0' y='177' class='nd-t'>Indbl.-ventilator</text><rect x='88' y='181' width='102' height='22' rx='5' class='nd-val'/><rect x='204' y='82' width='114' height='44' rx='8' class='nd-box'/><text x='261.0' y='95' class='nd-t'>Udsugning T3</text><rect x='210' y='99' width='102' height='22' rx='5' class='nd-val'/><rect x='204' y='134' width='114' height='44' rx='8' class='nd-box'/><text x='261.0' y='147' class='nd-t'>Fugt</text><rect x='210' y='151' width='102' height='22' rx='5' class='nd-val'/><rect x='82' y='418' width='114' height='44' rx='8' class='nd-box'/><text x='139.0' y='431' class='nd-t'>Udsug.-ventilator</text><rect x='88' y='435' width='102' height='22' rx='5' class='nd-val'/><rect x='82' y='470' width='114' height='44' rx='8' class='nd-box'/><text x='139.0' y='483' class='nd-t'>Afkast T4</text><rect x='88' y='487' width='102' height='22' rx='5' class='nd-val'/><rect x='204' y='470' width='114' height='44' rx='8' class='nd-box'/><text x='261.0' y='483' class='nd-t'>Udeluft T8</text><rect x='210' y='487' width='102' height='22' rx='5' class='nd-val'/><text x='52' y='62' class='nd-h' style='fill:var(--flow-supply,#e08a2c)'>Indblæsning</text><text x='52' y='76' class='nd-s'>til boligen</text><text x='348' y='62' class='nd-h' style='fill:var(--flow-extract,#d4533a)'>Udsugning</text><text x='348' y='76' class='nd-s'>fra boligen</text><text x='52' y='533' class='nd-h' style='fill:var(--flow-exhaust,#6b5bd0)'>Afkast</text><text x='52' y='547' class='nd-s'>til det fri</text><text x='348' y='533' class='nd-h' style='fill:var(--flow-outdoor,#2f6fe0)'>Udeluft</text><text x='348' y='547' class='nd-s'>fra det fri</text><rect x='6' y='556' width='192' height='200' rx='10' class='nd-box'/><text x='18' y='574' class='nd-p'>Driftsstatus</text><line x1='6' y1='583' x2='198' y2='583' class='nd-plate'/><text x='16.0' y='604.5' class='nd-l'>Tilstand</text><rect x='88.0' y='589' width='102.0' height='23' rx='5' class='nd-val'/><text x='16.0' y='631.5' class='nd-l'>Aktuel drift</text><rect x='88.0' y='616' width='102.0' height='23' rx='5' class='nd-val'/><text x='16.0' y='658.5' class='nd-l'>Trin</text><rect x='88.0' y='643' width='102.0' height='23' rx='5' class='nd-val'/><text x='16.0' y='685.5' class='nd-l'>Sommerdrift</text><rect x='88.0' y='670' width='102.0' height='23' rx='5' class='nd-val'/><text x='16.0' y='712.5' class='nd-l'>Alarmer</text><rect x='88.0' y='697' width='102.0' height='23' rx='5' class='nd-val'/><text x='16.0' y='739.5' class='nd-l'>Setpunkt</text><rect x='88.0' y='724' width='102.0' height='23' rx='5' class='nd-val'/><rect x='202' y='556' width='192' height='200' rx='10' class='nd-box'/><text x='214' y='574' class='nd-p'>Filter &amp; service</text><line x1='202' y1='583' x2='394' y2='583' class='nd-plate'/><text x='212.0' y='604.5' class='nd-l'>Advarsel</text><rect x='292.0' y='589' width='94.0' height='23' rx='5' class='nd-val'/><text x='212.0' y='631.5' class='nd-l'>Dage til skift</text><rect x='292.0' y='616' width='94.0' height='23' rx='5' class='nd-val'/><text x='212.0' y='658.5' class='nd-l'>Dage siden</text><rect x='292.0' y='643' width='94.0' height='23' rx='5' class='nd-val'/><text x='212.0' y='685.5' class='nd-l'>Bypass</text><rect x='292.0' y='670' width='94.0' height='23' rx='5' class='nd-val'/><text x='212.0' y='712.5' class='nd-l'>Styreprint T0</text><rect x='292.0' y='697' width='94.0' height='23' rx='5' class='nd-val'/></svg>`;
-  const PARTS = {
-    "forvarmer-el.svg": `<g transform='translate(-17 -30)'><rect x='0' y='0' width='34' height='60' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--flow-extract,#d4533a)' stroke-width='1.5'/><path d='M6,6 L28,14 L6,22 L28,30 L6,38 L28,46 L6,54' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/><circle cx='34' cy='0' r='7' style='fill:#ffb300;stroke:var(--hmi-box,#ffffff)'/><path d='M35.2,-5 L31,1 H33.6 L32.2,5 L37.4,-1.4 H34.6Z' fill='#1c1c1c'/></g>`,
-    "eftervarmer-el.svg": `<g transform='translate(-15 -30)'><rect x='0' y='0' width='30' height='60' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--flow-extract,#d4533a)' stroke-width='1.5'/><path d='M6,6 L24,14 L6,22 L24,30 L6,38 L24,46 L6,54' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/><circle cx='30' cy='0' r='7' style='fill:#ffb300;stroke:var(--hmi-box,#ffffff)'/><path d='M31.2,-5 L27,1 H29.6 L28.2,5 L33.4,-1.4 H30.6Z' fill='#1c1c1c'/></g>`,
-    "forvarmer-vand.svg": `<g transform='translate(-19 -30)'><rect x='0' y='0' width='38' height='60' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.5'/><path d='M3,8 H35' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,16 H35' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,24 H35' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,32 H35' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,40 H35' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,48 H35' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M9,76 V8 H16 V52 H19' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M19,52 V8 H30 V76' fill='none' style='stroke:var(--flow-outdoor,#2f6fe0)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M4,63 L14,73 H4 L14,63Z' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.2'/></g>`,
-    "eftervarmer-vand.svg": `<g transform='translate(-17 -30)'><rect x='0' y='0' width='34' height='60' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.5'/><path d='M3,8 H31' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,16 H31' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,24 H31' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,32 H31' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,40 H31' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M3,48 H31' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M9,76 V8 H16 V52 H17' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M17,52 V8 H26 V76' fill='none' style='stroke:var(--flow-outdoor,#2f6fe0)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M4,63 L14,73 H4 L14,63Z' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.2'/></g>`,
-    "forvarmer-el-mobil.svg": `<g transform='translate(-24 -14)'><rect x='0' y='0' width='48' height='28' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--flow-extract,#d4533a)' stroke-width='1.5'/><path d='M6,6 L42,8.66667 L6,11.3333 L42,14 L6,16.6667 L42,19.3333 L6,22' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/><circle cx='48' cy='0' r='7' style='fill:#ffb300;stroke:var(--hmi-box,#ffffff)'/><path d='M49.2,-5 L45,1 H47.6 L46.2,5 L51.4,-1.4 H48.6Z' fill='#1c1c1c'/></g>`,
-    "eftervarmer-el-mobil.svg": `<g transform='translate(-24 -13)'><rect x='0' y='0' width='48' height='26' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--flow-extract,#d4533a)' stroke-width='1.5'/><path d='M6,6 L42,8.33333 L6,10.6667 L42,13 L6,15.3333 L42,17.6667 L6,20' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/><circle cx='48' cy='0' r='7' style='fill:#ffb300;stroke:var(--hmi-box,#ffffff)'/><path d='M49.2,-5 L45,1 H47.6 L46.2,5 L51.4,-1.4 H48.6Z' fill='#1c1c1c'/></g>`,
-    "forvarmer-vand-mobil.svg": `<g transform='translate(-24 -14)'><rect x='0' y='0' width='48' height='28' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.5'/><path d='M8,3 V25' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M16,3 V25' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M24,3 V25' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M32,3 V25' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M40,3 V25' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M66,7 H8 V14 H40' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M40,14 V21 H66' fill='none' style='stroke:var(--flow-outdoor,#2f6fe0)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M53,2 L63,12 H53 L63,2Z' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.2'/></g>`,
-    "eftervarmer-vand-mobil.svg": `<g transform='translate(-24 -13)'><rect x='0' y='0' width='48' height='26' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.5'/><path d='M8,3 V23' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M16,3 V23' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M24,3 V23' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M32,3 V23' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M40,3 V23' fill='none' style='stroke:var(--hmi-line,#c5d0dc)' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'/><path d='M66,7 H8 V14 H40' fill='none' style='stroke:var(--flow-extract,#d4533a)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M40,14 V19 H66' fill='none' style='stroke:var(--flow-outdoor,#2f6fe0)' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/><path d='M53,2 L63,12 H53 L63,2Z' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-ink,#1c2830)' stroke-width='1.2'/></g>`,
-    "anlaeg-panelraekke-forvarmer.svg": `<rect x='0' y='0' width='120' height='58' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-line,#c5d0dc)' stroke-width='1.5'/><rect x='6' y='23' width='108' height='30' rx='5' style='fill:var(--hmi-ink,#1c2830);stroke:var(--hmi-line,#c5d0dc)' stroke-width='1.5' fill-opacity='.07'/>`,
-    "anlaeg-tekst-forvarmer.svg": `<text x='60' y='16' font-size='12px' font-weight='500' text-anchor='middle' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif' style='fill:var(--hmi-muted,#5c6b7a)'>Forvarmer</text>`,
-    "anlaeg-tekst-eftervarmer.svg": `<rect x='0' y='0' width='104' height='28' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-line,#c5d0dc)' stroke-width='1.5'/><text x='52' y='19' font-size='12px' font-weight='500' text-anchor='middle' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif' style='fill:var(--hmi-muted,#5c6b7a)'>Eftervarmer</text>`,
-    "mobil-felt-forvarmer.svg": `<rect x='0' y='0' width='114' height='44' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-line,#c5d0dc)' stroke-width='1.5'/><text x='57' y='13' font-size='11px' font-weight='500' text-anchor='middle' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif' style='fill:var(--hmi-muted,#5c6b7a)'>Forvarmer</text><rect x='6' y='17' width='102' height='22' rx='5' style='fill:var(--hmi-ink,#1c2830);stroke:var(--hmi-line,#c5d0dc)' stroke-width='1.5' fill-opacity='.07'/>`,
-    "mobil-tekst-eftervarmer.svg": `<rect x='0' y='0' width='90' height='22' rx='5' style='fill:var(--hmi-box,#ffffff);stroke:var(--hmi-line,#c5d0dc)' stroke-width='1.5'/><text x='45' y='15' font-size='11px' font-weight='500' text-anchor='middle' font-family='Roboto, -apple-system, Segoe UI, Arial, sans-serif' style='fill:var(--hmi-muted,#5c6b7a)'>Eftervarmer</text>`
-  };
-  const DESKTOP_SLOTS = [
-    { key: 'fmt:display', x: 752, y: 16, w: 420, h: 30, size: 17 },
-    { key: 'efficiency', x: 546, y: 240, w: 108, h: 40, size: 24 },
-    { key: 't8_outdoor', x: 176, y: 99, w: 108, h: 30, size: 20 },
-    { key: 'humidity', x: 844, y: 99, w: 92, h: 30, size: 20 },
-    { key: 't3_extract', x: 954, y: 99, w: 92, h: 30, size: 20 },
-    { key: 't4_exhaust', x: 162, y: 417, w: 108, h: 30, size: 20 },
-    { key: 'extract_fan_speed', x: 288, y: 427, w: 124, h: 30, size: 18 },
-    { key: 'supply_fan_speed', x: 800, y: 427, w: 124, h: 30, size: 18 },
-    { key: 't7_supply', x: 942, y: 427, w: 104, h: 30, size: 20 },
-    { key: 'control_state', x: 130, y: 519, w: 171, h: 20, size: 13 },
-    { key: 'operation_mode', x: 130, y: 542, w: 171, h: 20, size: 13 },
-    { key: 'fan_step', x: 130, y: 565, w: 171, h: 20, size: 13 },
-    { key: 'fmt:season', x: 415, y: 519, w: 171, h: 20, size: 13 },
-    { key: 'alarm_count', x: 415, y: 542, w: 171, h: 20, size: 13 },
-    { key: 'set_temperature', x: 415, y: 565, w: 171, h: 20, size: 13 },
-    { key: 'fmt:filter_warn', x: 718, y: 519, w: 165, h: 20, size: 13 },
-    { key: 'filter_days_left', x: 718, y: 542, w: 165, h: 20, size: 13 },
-    { key: 'filter_days_since', x: 718, y: 565, w: 165, h: 20, size: 13 },
-    { key: 'fmt:bypass', x: 1003, y: 519, w: 165, h: 20, size: 13 },
-    { key: 't0_controller', x: 1003, y: 542, w: 165, h: 20, size: 13 },
-  ];
-  const MOBILE_SLOTS = [
-    { key: 'fmt:display', x: 72, y: 10, w: 316, h: 26, size: 14 },
-    { key: 'efficiency', x: 152, y: 272, w: 96, h: 40, size: 22 },
-    { key: 't7_supply', x: 88, y: 99, w: 102, h: 22, size: 16 },
-    { key: 'supply_fan_speed', x: 88, y: 181, w: 102, h: 22, size: 15 },
-    { key: 't3_extract', x: 210, y: 99, w: 102, h: 22, size: 16 },
-    { key: 'humidity', x: 210, y: 151, w: 102, h: 22, size: 16 },
-    { key: 'extract_fan_speed', x: 88, y: 435, w: 102, h: 22, size: 15 },
-    { key: 't4_exhaust', x: 88, y: 487, w: 102, h: 22, size: 16 },
-    { key: 't8_outdoor', x: 210, y: 487, w: 102, h: 22, size: 16 },
-    { key: 'control_state', x: 88, y: 589, w: 102, h: 23, size: 12.5 },
-    { key: 'operation_mode', x: 88, y: 616, w: 102, h: 23, size: 12.5 },
-    { key: 'fan_step', x: 88, y: 643, w: 102, h: 23, size: 12.5 },
-    { key: 'fmt:season', x: 88, y: 670, w: 102, h: 23, size: 12.5 },
-    { key: 'alarm_count', x: 88, y: 697, w: 102, h: 23, size: 12.5 },
-    { key: 'set_temperature', x: 88, y: 724, w: 102, h: 23, size: 12.5 },
-    { key: 'fmt:filter_warn', x: 292, y: 589, w: 94, h: 23, size: 12.5 },
-    { key: 'filter_days_left', x: 292, y: 616, w: 94, h: 23, size: 12.5 },
-    { key: 'filter_days_since', x: 292, y: 643, w: 94, h: 23, size: 12.5 },
-    { key: 'fmt:bypass', x: 292, y: 670, w: 94, h: 23, size: 12.5 },
-    { key: 't0_controller', x: 292, y: 697, w: 94, h: 23, size: 12.5 },
-  ];
-  const CHEVRON = ['nd-cv-out', 'nd-cv-ext', 'nd-cv-exh', 'nd-cv-sup'];
+  const FONT = 'Roboto, -apple-system, Segoe UI, Arial, sans-serif';
 
   function escapeText(value) {
     return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -81,39 +20,122 @@
 
   function fontSize(text, width, preferred) {
     const len = Math.max(1, Array.from(text).length);
-    const fit = (width - 8) / (len * 0.56);
-    return Math.max(8, Math.min(preferred, Math.round(fit * 10) / 10));
+    const size = (width - 8) / (len * 0.56);
+    return Math.max(8, Math.min(preferred, Math.round(size * 10) / 10));
   }
 
+  function number(text) {
+    const match = String(text).replace(',', '.').match(/-?\d+(\.\d+)?/);
+    return match ? Number(match[0]) : null;
+  }
+
+  function alarmState(key, text) {
+    if (key === 'alarm_count') return number(text) > 0 ? 'alarm' : '';
+    if (key === 'fmt:filter_warn') return text !== 'OK' && text !== '—' ? 'alarm' : '';
+    return '';
+  }
+
+  /* Share of the full scale, 0..1. Filter life is days left of the whole interval. */
+  function ratio(key, text, since) {
+    const value = number(text);
+    if (value == null) return 0;
+    let full = 100;
+    if (key === 'filter_days_left') full = value + (number(since) || 0) || 1;
+    return Math.max(0, Math.min(1, value / full));
+  }
+
+  /* Called by the card after every in-place text update. */
   function fit(node) {
     if (!node || node.getAttribute == null) return;
     const width = Number(node.getAttribute('data-max'));
-    const preferred = Number(node.getAttribute('data-size')) || 12;
     if (!width) return;
-    node.setAttribute('font-size', String(fontSize(node.textContent || '', width, preferred)));
+    const text = node.textContent || '';
+    node.setAttribute('font-size', String(fontSize(text, width, Number(node.getAttribute('data-size')) || 12)));
+    const key = node.getAttribute('data-live');
+    if (key === 'alarm_count' || key === 'fmt:filter_warn') {
+      node.parentNode?.setAttribute?.('data-state', alarmState(key, text));
+    }
+    const svg = node.ownerSVGElement;
+    const meter = svg?.querySelector?.(`[data-meter="${key}"]`);
+    if (meter) {
+      const since = svg.querySelector('[data-live="filter_days_since"]')?.textContent;
+      const length = Number(meter.getAttribute('data-length'));
+      const filled = (ratio(key, text, since) * length).toFixed(1);
+      if (meter.getAttribute('data-ring')) meter.setAttribute('stroke-dasharray', `${filled} ${length}`);
+      else meter.setAttribute('width', filled);
+    }
   }
 
-  function overlay(slots, data) {
-    const texts = slots.map((slot) => {
-      const text = shown(data, slot.key);
-      const size = fontSize(text, slot.w, slot.size);
-      const x = slot.x + slot.w / 2;
-      const y = slot.y + slot.h / 2;
-      return `<text class="nilan-value" data-live="${slot.key}" data-sensor="${slot.key}" data-max="${slot.w}" data-size="${slot.size}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${size}">${escapeText(text)}</text>`;
-    });
-    return `<g class="nilan-overlay" data-nilan-overlay="1">${texts.join('')}</g>`;
-  }
-
-  function fragment(name, x, y) {
-    const body = PARTS[name];
-    if (!body) return '';
-    return `<g class="nilan-option" data-nilan-option="${name}" transform="translate(${x} ${y})">${body}</g>`;
-  }
-
-  function heaterValue(data, key, x, y, w) {
+  /* A live text node. `anchor` picks which edge of the slot the text hangs from. */
+  function value(data, key, x, y, w, size, anchor = 'middle') {
     const text = shown(data, key);
-    const size = fontSize(text, w, 12);
-    return `<text class="nilan-value" data-live="${key}" data-sensor="${key}" data-max="${w}" data-size="12" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${size}">${escapeText(text)}</text>`;
+    const at = anchor === 'start' ? x : anchor === 'end' ? x + w : x + w / 2;
+    return `<text class="nilan-value" data-live="${key}" data-sensor="${key}" data-max="${w}" data-size="${size}" x="${at}" y="${y}" text-anchor="${anchor}" dominant-baseline="central" font-size="${fontSize(text, w, size)}">${escapeText(text)}</text>`;
+  }
+
+  function label(x, y, text, cls = 'nd-label', anchor = 'start') {
+    return `<text x='${x}' y='${y}' class='${cls}' text-anchor='${anchor}'>${text}</text>`;
+  }
+
+  function rect(x, y, w, h, cls, rx = 2) {
+    return `<rect x='${x}' y='${y}' width='${w}' height='${h}' rx='${rx}' class='${cls}'/>`;
+  }
+
+  function line(d, cls) {
+    return `<path d='${d}' class='${cls}'/>`;
+  }
+
+  function meter(data, key, x, y, w, h = 6) {
+    const filled = (ratio(key, shown(data, key), shown(data, 'filter_days_since')) * w).toFixed(1);
+    return rect(x, y, w, h, 'nd-track', 1)
+      + `<rect x='${x}' y='${y}' width='${filled}' height='${h}' rx='1' class='nd-meter' data-meter="${key}" data-length="${w}"/>`;
+  }
+
+  function chevrons(points, direction, cls, r, start = 0) {
+    return points.map(([x, y], index) => {
+      const dx = direction === 'right' ? r / 2 : -r / 2;
+      return `<polyline points='${x - dx},${y - r} ${x + dx},${y} ${x - dx},${y + r}' class='${cls} nilan-flow' style='animation-delay:${((start + index) * 0.18).toFixed(2)}s'/>`;
+    }).join('');
+  }
+
+  function rotor(part) {
+    const blade = 'M 0,-4 C 12,-8 22,-28 7,-30 -2,-18 -1,-8 0,-4 Z';
+    const blades = [0, 120, -120].map((angle) => (
+      `<path class='nilan-blade' d='${blade}' transform='rotate(${angle})'/>`
+    )).join('');
+    return `<g class='nilan-rotor' data-part='${part}'><circle r='30' fill='none'/>${blades}<circle r='5.5' class='nilan-hub'/></g>`;
+  }
+
+  /* The outer group places the fan; only the inner group spins. */
+  function fan(x, y, r, part) {
+    return `<circle cx='${x}' cy='${y}' r='${r}' class='nd-equip'/>`
+      + `<g transform='translate(${x} ${y}) scale(${Math.round(r / 34 * 100) / 100})'>${rotor(part)}</g>`;
+  }
+
+  /* Closed is drawn across the duct; the card rotates it 90 degrees when open. */
+  function damper(x, y, half, open) {
+    const origin = `${x} ${y}`;
+    const transform = open ? ` transform='rotate(90 ${origin})'` : '';
+    return `<line x1='${x}' y1='${y - half}' x2='${x}' y2='${y + half}' class='nd-damper' data-nilan-damper='1' data-origin='${origin}' data-open-rotate='90'${transform}/>`
+      + `<circle cx='${x}' cy='${y}' r='3.5' class='nd-pivot'/>`;
+  }
+
+  /* Filter: frame with pleats. The card adds "alarm" to the class. */
+  function filter(x, y, w, h) {
+    const n = 8;
+    const pleats = Array.from({ length: n + 1 }, (_, i) => `${x + (i % 2 ? w / 4 : -w / 4)},${y - h / 2 + 5 + i * (h - 10) / n}`).join(' ');
+    return `<g data-part="filter" class="filter">${rect(x - w / 2, y - h / 2, w, h, 'nd-equip', 1)}<polyline points='${pleats}' class='nd-thin'/></g>`;
+  }
+
+  /* EN 12792 style air heater: framed coil with + and, for electric, an energy mark. */
+  function heater(name, x, y, size, water) {
+    const h = size / 2;
+    const mark = water
+      ? `<path d='M${x - 4},${y + h} v9 M${x + 4},${y + h} v9' class='nd-strong'/>`
+      : `<path d='M${x + h * 0.45},${y + h * 0.05} l${-h * 0.3},${h * 0.4} h${h * 0.2} l${-h * 0.1},${h * 0.4} l${h * 0.4},${-h * 0.5} h${-h * 0.2} z' class='nd-ink'/>`;
+    return `<g class="nilan-option" data-nilan-option="${name}">${rect(x - h, y - h, size, size, 'nd-equip', 1)}`
+      + `<path d='M${x - h},${y + h} L${x + h},${y - h}' class='nd-thin'/>`
+      + `<path d='M${x - h * 0.75},${y - h * 0.45} h${h * 0.6} M${x - h * 0.45},${y - h * 0.75} v${h * 0.6}' class='nd-strong'/>${mark}</g>`;
   }
 
   function fittedHeaters(plant) {
@@ -128,95 +150,211 @@
     return { preheater, reheater };
   }
 
-  function options(plant, portrait, data) {
-    const fit = fittedHeaters(plant);
-    const groups = [];
-    if (fit.preheater === true) {
-      if (portrait) {
-        groups.push(fragment('forvarmer-el-mobil.svg', 348, 446));
-        groups.push(fragment('mobil-felt-forvarmer.svg', 204, 422));
-        groups.push(heaterValue(data, 'preheater', 261, 450, 102));
-      } else {
-        groups.push(fragment('forvarmer-el.svg', 270, 170));
-        groups.push(fragment('anlaeg-panelraekke-forvarmer.svg', 210, 220));
-        groups.push(fragment('anlaeg-tekst-forvarmer.svg', 210, 220));
-        groups.push(heaterValue(data, 'preheater', 270, 258, 108));
-      }
+  function wrap(width, height, cls, style, body) {
+    return `<svg xmlns='http://www.w3.org/2000/svg' class='${cls}' viewBox='0 0 ${width} ${height}' preserveAspectRatio='xMidYMid meet' width='100%' height='auto' font-family='${FONT}'><style>${style}</style>${body}</svg>`;
+  }
+
+  const LIGHT = '--bg:#d6d9dd;--panel:#f3f4f5;--well:#ffffff;--ink:#101418;--ink2:#2f373f;--line:#525a63;--soft:#a5abb2;--out:#14568f;--sup:#7a4300;--ext:#96301c;--exh:#4b3d80;--alarm:#a80019;--alarm-ink:#ffffff';
+  const DARK = '--bg:#121417;--panel:#22262b;--well:#31363d;--ink:#f4f6f8;--ink2:#c8cfd6;--line:#9aa3ad;--soft:#515a64;--out:#8cc2f5;--sup:#f5bb66;--ext:#f7a18e;--exh:#c3b6ee;--alarm:#ff7b72;--alarm-ink:#14171a';
+
+  const STYLE = `.nd-a{${LIGHT};--nilan-blade:var(--ink);--nilan-hub:var(--well);--nilan-hub-stroke:var(--ink);font-variant-numeric:tabular-nums}`
+    + `:host([data-hmi="dark"]) .nd-a{${DARK}}`
+    + '.nd-a .nd-bg{fill:var(--bg)}.nd-a .nd-panel{fill:var(--panel);stroke:var(--soft);stroke-width:1}'
+    + '.nd-a .nd-well{fill:var(--well);stroke:var(--soft);stroke-width:1}'
+    + '.nd-a .nd-equip{fill:var(--well);stroke:var(--line);stroke-width:2}'
+    + '.nd-a .nd-duct{fill:none;stroke:var(--line);stroke-width:10;stroke-linejoin:round}'
+    + '.nd-a .nd-core{fill:none;stroke:var(--panel);stroke-width:6;stroke-linejoin:round}'
+    + '.nd-a .nd-thin{fill:none;stroke:var(--line);stroke-width:1.5}.nd-a .nd-strong{fill:none;stroke:var(--ink);stroke-width:2}'
+    + '.nd-a .nd-lead{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}'
+    + '.nd-a .nd-ink{fill:var(--ink)}.nd-a .nd-pivot{fill:var(--well);stroke:var(--ink);stroke-width:2}'
+    + '.nd-a .nd-damper{stroke:var(--ink);stroke-width:5;stroke-linecap:round}'
+    + '.nd-a .nd-label{font-size:14px;font-weight:500;fill:var(--ink2)}'
+    + '.nd-a .nd-title{font-size:14px;font-weight:700;fill:var(--ink);letter-spacing:.06em}'
+    + '.nd-a .nd-small{font-size:12.5px;font-weight:500;fill:var(--ink2)}'
+    + '.nd-a .nilan-value{fill:var(--ink);font-weight:700}'
+    + '.nd-a .nd-track{fill:var(--soft)}.nd-a .nd-meter{fill:var(--line)}'
+    + ['out', 'sup', 'ext', 'exh'].map((k) => `.nd-a .nd-${k}{fill:var(--${k})}.nd-a .nd-cv-${k}{fill:none;stroke:var(--${k});stroke-width:4;stroke-linecap:round;stroke-linejoin:round}`).join('')
+    + '.nd-a [data-state="alarm"] .nd-well{fill:var(--alarm);stroke:var(--alarm)}'
+    + '.nd-a [data-state="alarm"] .nilan-value{fill:var(--alarm-ink)}'
+    + '.nd-a .filter.alarm .nd-equip{stroke:var(--alarm);stroke-width:4}.nd-a .filter.alarm .nd-thin{stroke:var(--alarm);stroke-width:2.5}';
+
+  /* Value box: coloured identity tick, label on top, value below. */
+  function box(data, key, x, y, w, title, air, size = 28) {
+    return rect(x, y, w, 68, 'nd-panel')
+      + (air ? rect(x, y, 6, 68, `nd-${air}`, 1) : '')
+      + label(x + 14, y + 21, title)
+      + value(data, key, x + 14, y + 47, w - 22, size, 'start');
+  }
+
+  /* Label left, value in a well on the right. The group carries the alarm state. */
+  function row(data, key, x, y, w, title, valueW, h = 26, size = 16) {
+    return label(x, y + h / 2 + 5, title)
+      + `<g data-state="${alarmState(key, shown(data, key))}">${rect(x + w - valueW, y, valueW, h, 'nd-well')}${value(data, key, x + w - valueW, y + h / 2, valueW, size)}</g>`;
+  }
+
+  function group(x, y, w, h, title) {
+    return rect(x, y, w, h, 'nd-panel') + label(x + 14, y + 24, title, 'nd-title')
+      + line(`M${x + 14},${y + 33} H${x + w - 14}`, 'nd-thin');
+  }
+
+  function duct(d) {
+    return line(d, 'nd-duct') + line(d, 'nd-core');
+  }
+
+  function pin(x, y1, y2) {
+    return line(`M${x},${y1} V${y2}`, 'nd-lead') + `<circle cx='${x}' cy='${y2}' r='5' class='nd-pivot'/>`;
+  }
+
+  function landscape(plant, data) {
+    const fitted = fittedHeaters(plant);
+    const top = 236;
+    const low = 404;
+    const o = [rect(0, 0, 1200, 600, 'nd-bg', 6)];
+
+    o.push(rect(12, 10, 1176, 48, 'nd-panel'));
+    o.push(label(28, 40, 'ANLÆG · COMFORT 300 LR', 'nd-title'));
+    o.push(label(474, 39, 'Display', 'nd-label', 'end'));
+    o.push(rect(486, 17, 420, 34, 'nd-well') + value(data, 'fmt:display', 486, 34, 420, 20));
+    o.push(label(1172, 39, 'Tryk på en værdi for historik', 'nd-small', 'end'));
+
+    o.push(rect(12, 68, 872, 520, 'nd-panel'));
+
+    // Ducts. Outside air on the left, the home on the right.
+    o.push(duct(`M320,${top} V128 H588 V${top}`));
+    o.push(duct(`M28,${top} H868`));
+    o.push(duct(`M28,${low} H868`));
+
+    // Counterflow plate heat exchanger spanning both ducts.
+    o.push("<polygon points='454,184 546,236 546,404 454,456 362,404 362,236' class='nd-equip'/>");
+    o.push(line('M362,236 L546,404 M546,236 L362,404', 'nd-thin'));
+    o.push(line('M374,292 H398 M374,308 H398 M374,324 H398 M374,340 H398 M510,292 H534 M510,308 H534 M510,324 H534 M510,340 H534', 'nd-thin'));
+    o.push(label(454, 480, 'Modstrømsveksler', 'nd-label', 'middle'));
+
+    o.push(chevrons([[60, top], [76, top]], 'right', 'nd-cv-out', 8) + chevrons([[822, top], [838, top]], 'right', 'nd-cv-sup', 8, 2));
+    o.push(chevrons([[60, low], [76, low]], 'left', 'nd-cv-exh', 8, 4) + chevrons([[822, low], [838, low]], 'left', 'nd-cv-ext', 8, 6));
+
+    o.push(damper(454, 128, 17, data.bypass === 'open'));
+    o.push(label(454, 92, 'Bypass', 'nd-label', 'middle'));
+    o.push(rect(492, 79, 88, 28, 'nd-well') + value(data, 'fmt:bypass', 492, 93, 88, 15));
+
+    o.push(filter(266, top, 24, 64) + label(266, top + 52, 'Filter', 'nd-small', 'middle'));
+    o.push(filter(668, low, 24, 64) + label(668, low - 40, 'Filter', 'nd-small', 'middle'));
+    o.push(fan(236, low, 34, 'extract_fan'));
+    o.push(fan(646, top, 34, 'supply_fan'));
+
+    if (fitted.preheater) {
+      o.push(heater('forvarmer-el', 196, top, 44, false));
+      o.push(label(196, top + 42, 'Forvarmer', 'nd-small', 'middle'));
+      o.push(rect(156, top + 50, 80, 28, 'nd-well') + value(data, 'preheater', 156, top + 64, 80, 15));
     }
-    if (fit.reheater === 'electric' || fit.reheater === 'water') {
-      const kind = fit.reheater === 'electric' ? 'el' : 'vand';
-      if (portrait) {
-        groups.push(fragment(`eftervarmer-${kind}-mobil.svg`, 52, 150));
-        groups.push(fragment('mobil-tekst-eftervarmer.svg', 82, 139));
-      } else {
-        groups.push(fragment(`eftervarmer-${kind}.svg`, 940, 350));
-        groups.push(fragment('anlaeg-tekst-eftervarmer.svg', 888, 276));
-      }
+    if (fitted.reheater === 'electric' || fitted.reheater === 'water') {
+      const water = fitted.reheater === 'water';
+      o.push(heater(water ? 'eftervarmer-vand' : 'eftervarmer-el', 722, top, 44, water));
+      o.push(label(722, top + 46, 'Eftervarmer', 'nd-small', 'middle'));
     }
-    return groups.join('');
+
+    o.push(pin(130, 168, top) + pin(786, 168, top) + pin(130, 472, low) + pin(786, 472, low));
+    o.push(box(data, 't8_outdoor', 28, 100, 148, 'Udeluft · T8', 'out'));
+    o.push(box(data, 't7_supply', 720, 100, 148, 'Indblæsning · T7', 'sup'));
+    o.push(box(data, 't4_exhaust', 28, 472, 148, 'Afkast · T4', 'exh'));
+    o.push(box(data, 't3_extract', 720, 472, 148, 'Udsugning · T3', 'ext'));
+
+    o.push(box(data, 'supply_fan_speed', 602, 100, 106, 'Indbl.-vent.'));
+    o.push(meter(data, 'supply_fan_speed', 602, 174, 106));
+    o.push(box(data, 'extract_fan_speed', 188, 472, 130, 'Udsug.-vent.'));
+    o.push(meter(data, 'extract_fan_speed', 188, 546, 130));
+    o.push(box(data, 'humidity', 600, 472, 108, 'Fugt'));
+
+    o.push(label(28, 88, 'fra det fri →', 'nd-small') + label(868, 88, 'til boligen →', 'nd-small', 'end'));
+    o.push(label(28, 570, '← til det fri', 'nd-small') + label(868, 570, '← fra boligen', 'nd-small', 'end'));
+
+    o.push(group(896, 68, 292, 112, 'VARMEGENVINDING'));
+    o.push(value(data, 'efficiency', 910, 132, 190, 40, 'start'));
+    o.push(label(1174, 138, 'beregnet', 'nd-small', 'end'));
+    o.push(meter(data, 'efficiency', 910, 160, 264, 8));
+
+    o.push(group(896, 188, 292, 224, 'DRIFT'));
+    [['control_state', 'Driftstilstand'], ['operation_mode', 'Aktuel drift'], ['fan_step', 'Ventilatortrin'],
+      ['set_temperature', 'Setpunkt'], ['fmt:season', 'Sommerdrift'], ['alarm_count', 'Alarmer']]
+      .forEach(([key, title], i) => o.push(row(data, key, 910, 228 + i * 30, 264, title, 140)));
+
+    o.push(group(896, 420, 292, 168, 'FILTER &amp; SERVICE'));
+    o.push(row(data, 'filter_days_left', 910, 460, 264, 'Dage til skift', 100));
+    o.push(meter(data, 'filter_days_left', 1074, 488, 100, 5));
+    [['filter_days_since', 'Dage siden skift'], ['fmt:filter_warn', 'Filteradvarsel'], ['t0_controller', 'Styreprint T0']]
+      .forEach(([key, title], i) => o.push(row(data, key, 910, 497 + i * 30, 264, title, 100)));
+
+    return wrap(1200, 600, 'nd-a', STYLE, o.join(''));
   }
 
-  function tagChevrons(svg, classes) {
-    let index = 0;
-    return svg.replace(/<polyline\b([^>]*)>/g, (full, attrs) => {
-      const found = attrs.match(/class='([^']+)'/);
-      if (!found || classes.indexOf(found[1]) === -1) return full;
-      const delay = (index * 0.18).toFixed(2);
-      index += 1;
-      const attrsNext = attrs.replace(`class='${found[1]}'`, `class='${found[1]} nilan-flow' style='animation-delay:${delay}s'`);
-      return `<polyline${attrsNext}>`;
-    });
-  }
+  /* Portrait: two airstreams read left (outside) to right (home), then lists. */
+  function portrait(plant, data) {
+    const fitted = fittedHeaters(plant);
+    const o = [rect(0, 0, 400, 760, 'nd-bg', 6)];
 
-  function rotor(part) {
-    const blade = 'M 0,-4 C 12,-8 22,-28 7,-30 -2,-18 -1,-8 0,-4 Z';
-    const blades = [0, 120, -120].map((angle) => (
-      `<path class='nilan-blade' d='${blade}' transform='rotate(${angle})'/>`
-    )).join('');
-    return `<g class='nilan-rotor' data-part='${part}'><circle r='30' fill='none'/>${blades}<circle r='5.5' class='nilan-hub'/></g>`;
-  }
+    o.push(rect(8, 8, 384, 42, 'nd-panel') + label(20, 34, 'Display'));
+    o.push(rect(84, 13, 300, 32, 'nd-well') + value(data, 'fmt:display', 84, 29, 300, 18));
 
-  function tagFans(svg, portrait) {
-    const fans = portrait
-      ? [["52", "440", "extract_fan"], ["52", "196", "supply_fan"]]
-      : [["330", "350", "extract_fan"], ["870", "350", "supply_fan"]];
-    const scale = portrait ? 0.8 : 1.15;
-    for (const [cx, cy, part] of fans) {
-      const ring = `<circle cx='${cx}' cy='${cy}' r='${portrait ? 27 : 41}' class='nd-fanring'/>`;
-      if (!svg.includes(ring)) continue;
-      const placed = `${ring}<g transform='translate(${cx} ${cy}) scale(${scale})'>${rotor(part)}</g>`;
-      svg = svg.replace(ring, placed);
+    o.push(rect(8, 56, 384, 208, 'nd-panel'));
+    o.push(label(20, 77, 'UDE', 'nd-title') + label(380, 77, 'BOLIG', 'nd-title', 'end'));
+    o.push(duct('M20,152 H380') + duct('M20,188 H380'));
+    o.push("<polygon points='200,86 262,120 262,192 200,226 138,192 138,120' class='nd-equip'/>");
+    o.push(label(200, 122, 'Genvinding', 'nd-small', 'middle'));
+    o.push(value(data, 'efficiency', 144, 153, 112, 32));
+    o.push(meter(data, 'efficiency', 160, 180, 80, 6));
+    o.push(chevrons([[30, 152]], 'right', 'nd-cv-out', 7) + chevrons([[368, 152]], 'right', 'nd-cv-sup', 7, 1));
+    o.push(chevrons([[32, 188]], 'left', 'nd-cv-exh', 7, 2) + chevrons([[370, 188]], 'left', 'nd-cv-ext', 7, 3));
+
+    // Bypass state sits under the exchanger, with its damper symbol.
+    o.push(label(132, 249, 'Bypass') + duct('M188,244 H214') + damper(201, 244, 10, data.bypass === 'open'));
+    o.push(rect(220, 231, 62, 26, 'nd-well') + value(data, 'fmt:bypass', 220, 244, 62, 15));
+
+    o.push(rect(20, 90, 5, 46, 'nd-out', 1) + label(32, 100, 'Udeluft') + value(data, 't8_outdoor', 32, 119, 104, 27, 'start'));
+    o.push(rect(375, 90, 5, 46, 'nd-sup', 1) + label(368, 100, 'Indblæsning', 'nd-label', 'end') + value(data, 't7_supply', 264, 124, 104, 27, 'end'));
+    o.push(rect(20, 206, 5, 46, 'nd-exh', 1) + value(data, 't4_exhaust', 32, 218, 104, 27, 'start') + label(32, 248, 'Afkast'));
+    o.push(rect(375, 206, 5, 46, 'nd-ext', 1) + value(data, 't3_extract', 264, 218, 104, 27, 'end') + label(368, 248, 'Udsugning', 'nd-label', 'end'));
+
+    if (fitted.preheater) {
+      o.push(heater('forvarmer-el', 118, 152, 22, false));
+      o.push(label(34, 175, 'Forvarmer', 'nd-small') + value(data, 'preheater', 100, 171, 36, 13, 'start'));
     }
-    return svg;
-  }
+    if (fitted.reheater === 'electric' || fitted.reheater === 'water') {
+      const water = fitted.reheater === 'water';
+      o.push(heater(water ? 'eftervarmer-vand' : 'eftervarmer-el', 282, 152, 22, water));
+      o.push(label(366, 175, 'Eftervarmer', 'nd-small', 'end'));
+    }
 
-  function tagDamper(svg, portrait, open) {
-    const line = portrait
-      ? "x1='7' y1='300' x2='29' y2='300'"
-      : "x1='600' y1='440' x2='600' y2='464'";
-    const origin = portrait ? '18 300' : '600 452';
-    const transform = open ? ` transform='rotate(90 ${origin})'` : '';
-    return svg.replace(
-      `<line ${line} class='nd-damper'/>`,
-      `<line ${line} class='nd-damper' data-nilan-damper='1' data-origin='${origin}' data-open-rotate='90'${transform}/>`,
-    );
+    [[8, 'Indblæsning', 'supply_fan_speed', 'supply_fan'], [204, 'Udsugning', 'extract_fan_speed', 'extract_fan']]
+      .forEach(([x, title, key, part]) => {
+        o.push(rect(x, 270, 188, 70, 'nd-panel') + fan(x + 34, 305, 23, part));
+        o.push(label(x + 68, 290, title) + value(data, key, x + 68, 311, 112, 24, 'start'));
+        o.push(meter(data, key, x + 68, 327, 108, 5));
+      });
+
+    o.push(group(8, 346, 384, 254, 'DRIFT'));
+    [['control_state', 'Driftstilstand'], ['operation_mode', 'Aktuel drift'], ['fan_step', 'Ventilatortrin'],
+      ['set_temperature', 'Setpunkt'], ['humidity', 'Fugt'], ['fmt:season', 'Sommerdrift'], ['alarm_count', 'Alarmer']]
+      .forEach(([key, title], i) => o.push(row(data, key, 22, 385 + i * 30, 356, title, 180, 27, 17)));
+
+    o.push(group(8, 606, 384, 148, 'FILTER &amp; SERVICE'));
+    o.push(label(22, 660, 'Dage til skift'));
+    o.push(value(data, 'filter_days_left', 22, 690, 130, 32, 'start'));
+    o.push(meter(data, 'filter_days_left', 22, 712, 136, 7));
+    o.push(label(22, 741, 'Siden skift') + value(data, 'filter_days_since', 104, 736, 56, 15, 'start'));
+    [['fmt:filter_warn', 'Advarsel'], ['t0_controller', 'Styreprint T0']]
+      .forEach(([key, title], i) => o.push(row(data, key, 182, 660 + i * 40, 196, title, 86, 29, 16)));
+
+    return wrap(400, 760, 'nd-a', STYLE, o.join(''));
   }
 
   function markup(plant, state) {
     const data = state || {};
-    const portrait = !!data.compact;
-    let svg = portrait ? MOBILE_SVG : DESKTOP_SVG;
-    svg = svg.replace(/<\?xml[^?]*\?>/, '');
-    svg = svg.replace(/<svg\b/, "<svg preserveAspectRatio='xMidYMid meet'");
-    svg = svg.replace(/\swidth='[^']+'/, " width='100%'");
-    svg = svg.replace(/\sheight='[^']+'/, " height='auto'");
-    svg = tagChevrons(svg, CHEVRON);
-    svg = tagFans(svg, portrait);
-    svg = tagDamper(svg, portrait, data.bypass === 'open');
-    const extra = options(plant, portrait, data) + overlay(portrait ? MOBILE_SLOTS : DESKTOP_SLOTS, data);
-    const close = svg.lastIndexOf('</svg>');
-    return svg.slice(0, close) + extra + svg.slice(close);
+    return data.compact ? portrait(plant, data) : landscape(plant, data);
   }
 
-  root.NilanDiagram = { markup, fit, DESKTOP_SVG, MOBILE_SVG };
+  const kit = {
+    shown, value, label, rect, line, meter, chevrons, fan, damper, filter, heater, fittedHeaters, wrap, alarmState,
+  };
+
+  root.NilanDiagram = { markup, fit, kit };
 })(typeof globalThis === 'undefined' ? window : globalThis);

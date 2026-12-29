@@ -24,10 +24,15 @@
   </style>
 </head>
 <body>
+  <nav id="designs" style="font:600 13px system-ui,sans-serif;text-align:center;margin:0 0 8px"></nav>
   <div id="stage"></div>
   <script src="../custom_components/nilan_cts602/frontend/nilan-plant.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-diagram.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-chart.js"></script>
+  <script>
+    // Temporary toggle for the artwork review: ?design=b swaps in direction B.
+    if (new URLSearchParams(location.search).get('design') === 'b') document.write('<script src="overview-b.js"><\/script>');
+  </script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-wizard.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-settings.js"></script>
   <script src="../custom_components/nilan_cts602/frontend/nilan-card.js"></script>
@@ -80,6 +85,7 @@
       entity('fan_step', '2', { friendly_name: 'Aktuelt ventilatortrin' }),
       entity('filter_days_since', '48', { unit_of_measurement: 'd', friendly_name: 'Dage siden filterskift' }),
       entity('filter_days_left', '42', { unit_of_measurement: 'd', friendly_name: 'Dage til filterskift' }),
+      entity('preheater', 'off', { friendly_name: 'Forvarmer' }),
       entity('alarm_count', '0', { friendly_name: 'Antal alarmer' }),
       entity('efficiency', '74.5', { unit_of_measurement: '%', friendly_name: 'Varmegenvinding' }),
       entity('display_text', 'Auto  21.0', { friendly_name: 'Display' }),
@@ -136,14 +142,24 @@
       callService() { return Promise.resolve(); },
     };
 
+    for (const [id, name] of [['a', 'Retning A · HMI (kortets standard)'], ['b', 'Retning B · premium (kun preview)']]) {
+      const link = document.createElement('a');
+      const query = new URLSearchParams(location.search);
+      query.set('design', id);
+      link.href = `?${query}`;
+      link.textContent = (params.get('design') || 'a') === id ? `● ${name}` : name;
+      link.style.cssText = 'margin:0 8px;color:#2f7fe0';
+      document.getElementById('designs').append(link);
+    }
+
     const card = document.createElement('nilan-cts602-card');
     document.getElementById('stage').append(card);
     const plant = {
       version: 2,
-      preheater: false,
-      reheater: 'none',
-      reheater_electric: false,
-      reheater_water: false,
+      preheater: params.get('pre') === '1',
+      reheater: params.get('re') || 'none',
+      reheater_electric: params.get('re') === 'electric',
+      reheater_water: params.get('re') === 'water',
       options_board: false,
       co2: false,
       t10: false,
