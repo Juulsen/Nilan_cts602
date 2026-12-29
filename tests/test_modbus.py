@@ -33,7 +33,7 @@ ha.const = const
 sys.modules.setdefault("homeassistant", ha)
 sys.modules.setdefault("homeassistant.const", const)
 
-from nilan_cts602.modbus_client import NilanModbusClient, NilanReadError
+from nilan_cts602.modbus_client import NilanModbusClient, NilanReadError, NilanTransportError
 from nilan_cts602.writes import WriteDisabled
 
 
@@ -145,9 +145,10 @@ class ModbusClientTests(unittest.TestCase):
             connection="modbus_tcp", host="10.0.0.30", port=502, device_id=10,
             request_delay=0, retries=2, retry_backoff=0, transport=transport,
         )
-        with self.assertRaises(NilanReadError):
+        with self.assertRaises(NilanTransportError):
             asyncio.run(client.async_read("input", 200, 2))
         self.assertEqual(transport.reads, 2)
+        self.assertFalse(client._gateway.lock.locked())
 
     def test_clock_is_one_fc16_sampled_inside_the_lock(self):
         transport = FakeTransport()

@@ -17,6 +17,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .catalog import read_blocks
 from .const import (
+    BLOCK_FAILURE_LIMIT,
     CONF_PLANT,
     CONF_PROTOCOL,
     CONF_SW_VERSION,
@@ -27,9 +28,15 @@ from .const import (
 )
 from .decode import BypassState, build_snapshot, next_bypass
 from .decode import restore_bypass as apply_restored_bypass
-from .modbus_client import NilanModbusClient, NilanModbusError
+from .modbus_client import (
+    NilanConnectionError,
+    NilanModbusClient,
+    NilanModbusError,
+    NilanTransportError,
+)
 from .plant import normalize_plant
-from .settings import decode_raw, describe_value, iter_settings, plan_write
+from .settings import decode_raw, dependency_addresses, describe_value, iter_settings, plan_write
+from .writes import WriteRejected
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -96,6 +103,7 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
         self.entry = entry
         self._inputs: dict[int, int] = {}
         self._holdings: dict[int, int] = {}
+        self._block_failures: dict[tuple[str, int, int], int] = {}
         self._bypass = BypassState()
         self._cycle = 0
         self._clock_logged = False
@@ -123,11 +131,17 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
         fresh_holding: set[int] = set()
         failures = 0
         successes = 0
+        abort_remaining = False
         for block in read_blocks(self.protocol, include_slow=include_slow):
+            if abort_remaining:
+                failures += 1
+                self._note_block_failure(block)
+                continue
             try:
                 values = await self.client.async_read(block.table, block.address, block.count)
             except NilanModbusError as err:
                 failures += 1
+                self._note_block_failure(block)
                 _LOGGER.debug(
                     "Skipped %s %s..%s on slave %s: %s",
                     block.table,
@@ -136,8 +150,11 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
                     self.client.device_id,
                     err,
                 )
+                if isinstance(err, (NilanTransportError, NilanConnectionError)):
+                    abort_remaining = True
                 continue
             successes += 1
+            self._block_failures.pop(self._block_key(block), None)
             target = self._inputs if block.table == "input" else self._holdings
             fresh = fresh_input if block.table == "input" else fresh_holding
             for offset, value in enumerate(values):
@@ -164,6 +181,22 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             )
 
         return self._snapshot(protocol)
+
+    @staticmethod
+    def _block_key(block) -> tuple[str, int, int]:
+        return (block.table, block.address, block.count)
+
+    def _note_block_failure(self, block) -> None:
+        """Keep one miss. After BLOCK_FAILURE_LIMIT misses, drop the cached words."""
+
+        key = self._block_key(block)
+        count = self._block_failures.get(key, 0) + 1
+        self._block_failures[key] = count
+        if count < BLOCK_FAILURE_LIMIT:
+            return
+        target = self._inputs if block.table == "input" else self._holdings
+        for address in range(block.address, block.end + 1):
+            target.pop(address, None)
 
     def restore_bypass(self, *, position: str, last_pulse: dict | None) -> None:
         """Apply a position saved by RestoreEntity. A live pulse wins."""
@@ -265,6 +298,11 @@ class NilanDataUpdateCoordinator(DataUpdateCoordinator[dict]):
             protocol=self.protocol,
             holdings=self._holdings,
         )
+        if spec.kind != "button" and spec.address not in self._holdings:
+            raise WriteRejected(f"{spec.name_da} kan ikke skrives, fordi registret ikke er læst")
+        for address in dependency_addresses(spec):
+            if address not in self._holdings:
+                raise WriteRejected("Afhængige registre er ikke læst. Skrivningen er stoppet.")
         previous = None
         if spec.address in self._holdings and spec.kind != "button":
             previous = decode_raw(spec, self._holdings[spec.address])

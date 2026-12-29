@@ -11,7 +11,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "nilan_cts602"
 NAME: Final = "Nilan CTS602"
-VERSION: Final = "0.7.0"
+VERSION: Final = "0.7.1"
 MANUFACTURER: Final = "Nilan"
 MODEL: Final = "Comfort 300 LR"
 INTEGRATION_AUTHOR: Final = "Juulsen"
@@ -75,6 +75,10 @@ SERIAL_STOPBITS: Final = 1
 
 # Adjacent documented addresses only. Holes can raise illegal-data-address.
 MAX_READ_BLOCK_SIZE: Final = 32
+
+# After this many consecutive failed reads of one block, drop its cached
+# words so dependent entities become unavailable instead of showing stale data.
+BLOCK_FAILURE_LIMIT: Final = 3
 
 # Exhaust-side efficiency is hidden when the extract/outdoor span is smaller
 # than this. Below 3 K the ratio is mostly sensor noise.

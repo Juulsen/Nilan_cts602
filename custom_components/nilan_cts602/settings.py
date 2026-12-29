@@ -678,6 +678,14 @@ def _other(address: int) -> Setting | None:
     return None
 
 
+def dependency_addresses(spec: Setting) -> tuple[int, ...]:
+    """Holding addresses that must be freshly read before this write."""
+
+    pairs = {1201: 1203, 1203: 1201, 1202: 1204, 1204: 1202, 1921: 1922, 1922: 1921}
+    other = pairs.get(spec.address)
+    return (other,) if other is not None else ()
+
+
 def check_dependencies(spec: Setting, raw_words: list[int], holdings: dict[int, int]) -> None:
     """Reject pairs that the panel itself will not store."""
 
@@ -690,15 +698,23 @@ def check_dependencies(spec: Setting, raw_words: list[int], holdings: dict[int, 
     pairs = {1201: 1203, 1203: 1201, 1202: 1204, 1204: 1202}
     other_address = pairs.get(spec.address)
     if other_address is not None:
+        if other_address not in holdings:
+            raise DependencyError("Afhængige registre er ikke læst. Skrivningen er stoppet.")
         other = _engineering(_other(other_address), holdings)
         if other is not None:
             low, high = (proposed, other) if spec.address in (1201, 1202) else (other, proposed)
             if low > high + 1e-9:
                 raise DependencyError("Min. indblæsning skal være mindre end eller lig med maks. indblæsning")
-    if spec.address == 1921 and 1922 in holdings and proposed >= int(holdings[1922]):
-        raise DependencyError("CO₂ normal skal være lavere end CO₂ høj")
-    if spec.address == 1922 and 1921 in holdings and proposed <= int(holdings[1921]):
-        raise DependencyError("CO₂ høj skal være højere end CO₂ normal")
+    if spec.address == 1921:
+        if 1922 not in holdings:
+            raise DependencyError("Afhængige registre er ikke læst. Skrivningen er stoppet.")
+        if proposed >= int(holdings[1922]):
+            raise DependencyError("CO₂ normal skal være lavere end CO₂ høj")
+    if spec.address == 1922:
+        if 1921 not in holdings:
+            raise DependencyError("Afhængige registre er ikke læst. Skrivningen er stoppet.")
+        if proposed <= int(holdings[1921]):
+            raise DependencyError("CO₂ høj skal være højere end CO₂ normal")
 
 
 def plan_write(key: str, value, *, plant: dict, protocol: int, holdings: dict[int, int]) -> tuple[Setting, list[int]]:

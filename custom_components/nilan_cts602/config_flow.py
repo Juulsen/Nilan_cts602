@@ -292,11 +292,13 @@ class NilanConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self.async_abort(reason="already_configured")
                 self._connection = user_input
                 data = self._entry_data()
-                await self.async_set_unique_id(_unique_id(data))
-                self._abort_if_unique_id_configured()
-                return self.async_update_reload_and_abort(
+                # Update only. The setup listener reloads once. Calling
+                # async_update_reload_and_abort here reloads a second time,
+                # which Home Assistant 2026.12 warns about.
+                return self.async_update_and_abort(
                     entry,
-                    data_updates=data,
+                    unique_id=_unique_id(data),
+                    data=data,
                     reason="reconfigure_successful",
                 )
         return self.async_show_form(
