@@ -4,6 +4,14 @@ All notable changes to **Nilan CTS602 by Juulsen** are documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/). During the pre-1.0 development phase, minor releases can add entities and dashboard behaviour while the hardware interface is being verified.
 
+## [0.7.1] - 2026-12-29
+
+- A register block that fails is kept for two more polls. After three misses in a row the cached words are dropped, and the entities that depend on that block become unavailable. They recover on the next successful read. A write that needs a dropped holding register is refused, so a min/max pair is not checked against a stale neighbour.
+- If the slave or the gateway does not answer, the poll stops at that timeout. The remaining blocks are marked failed for this round, and the gateway lock is released instead of retrying every block.
+- Cancelling a confirm dialog clears the overlay, so fans, the damper and the drawing update again. A missing or unavailable setting shows `—` and cannot be written.
+- Reconfigure with the same host, port and slave no longer aborts as `already_configured`. The unique id is written on the update, and the entry is reloaded once.
+- Dashboard resource: `/nilan_cts602-static/nilan-card.js?v=0.7.1`. `NILAN_VERSION` matches the manifest.
+
 ## [0.7.0] - 2026-12-29
 
 - New overview drawing. On a wide card the unit is a cabinet with four coloured airstreams, temperature cards in the corners, a heat-recovery ring and value cards below. Fan rotation, the bypass damper, the flow chevrons, optional heaters, alarm states and tap-for-history still work.

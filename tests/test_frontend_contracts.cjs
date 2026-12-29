@@ -89,6 +89,10 @@ class Element {
   }
   removeAttribute(key) { delete this.attributes[key]; }
   getBoundingClientRect() { return { height: 420, width: 800, x: 0, y: 0 }; }
+  remove() {
+    if (!this.parentElement) return;
+    this.parentElement.children = this.parentElement.children.filter((child) => child !== this);
+  }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   querySelectorAll(selector) {
     const found = [];
@@ -517,5 +521,67 @@ liveCard.hass = {
 };
 assert.equal(extractMount.getAttribute('transform'), 'translate(330 360) scale(1.15)');
 assert.equal(extractFan.style.animationDuration, liveCard.pace('55 %', '') + 's');
+
+function click(node) {
+  assert.equal(typeof node.onclick, 'function');
+  node.onclick({ preventDefault() {} });
+}
+function buttonsNamed(card, label) {
+  return card.shadowRoot.querySelectorAll('button').filter((node) => node.textContent === label);
+}
+
+const confirmCard = new Card();
+confirmCard._libs = true;
+confirmCard.config = { language: 'da', theme: 'light', layout: 'desktop' };
+confirmCard.tab = 'overview';
+const fanStates = {
+  'sensor.t8': state('t8_outdoor', '12.3', { unit: '°C', unit_of_measurement: '°C' }),
+  'binary_sensor.running': state('running', 'on'),
+  'sensor.mode': state('operation_mode', 'auto'),
+  'sensor.step': state('fan_step', '2'),
+  'sensor.m3': state('extract_fan_speed', '42', { unit_of_measurement: '%' }),
+  'sensor.m4': state('supply_fan_speed', '40', { unit_of_measurement: '%' }),
+  'binary_sensor.bypass': state('bypass', 'off', { position: 'closed' }),
+  'number.step': state('ctrl_fan_step', '2'),
+};
+confirmCard.hass = { language: 'da', themes: {}, user: { is_admin: true }, states: { ...fanStates } };
+const fanItem = context.NilanSettings.SETTINGS.find((item) => item.key === 'ctrl_fan_step');
+confirmCard.openConfirm(fanItem, 3);
+assert.ok(confirmCard._overlay, 'confirm dialog should set the overlay');
+const cancel = buttonsNamed(confirmCard, 'Annullér')[0];
+assert.ok(cancel, 'cancel button missing');
+click(cancel);
+assert.equal(confirmCard._overlay, null, 'cancel must clear the overlay');
+assert.equal(confirmCard._confirm, null);
+const liveFan = new Element('text');
+liveFan.className = 'muted fan-speed';
+liveFan.textContent = '42 %';
+confirmCard.shadowRoot.append(liveFan);
+confirmCard.hass = {
+  language: 'da',
+  themes: {},
+  user: { is_admin: true },
+  states: { ...fanStates, 'sensor.m3': state('extract_fan_speed', '55', { unit_of_measurement: '%' }) },
+};
+assert.equal(liveFan.textContent, '55 %', 'fans must update after a cancelled write');
+
+const missingCard = new Card();
+missingCard._libs = true;
+missingCard.config = { language: 'da', theme: 'light' };
+missingCard.tab = 'operation';
+missingCard._hass = { language: 'da', user: { is_admin: true }, states: { 'binary_sensor.running': state('running', 'on') } };
+assert.equal(missingCard.currentValue(fanItem), null);
+missingCard.openConfirm(fanItem, 3);
+assert.ok(!missingCard._confirm, 'missing entity must not open a write');
+const missingRow = missingCard.settingRow(fanItem);
+const missingText = [];
+const walkMissing = (node) => {
+  if (node.textContent) missingText.push(String(node.textContent));
+  for (const child of node.children || []) walkMissing(child);
+};
+walkMissing(missingRow);
+assert.ok(missingText.includes('—'), 'missing control must show an em dash');
+assert.equal(missingCard.labelOf(fanItem, missingCard.currentValue(fanItem)), '—');
+assert.equal(missingRow.querySelectorAll('button').filter((node) => node.textContent === '+' || node.textContent === '−' || node.textContent === 'Gem…').length, 0);
 
 console.log('PASS: plant, diagram, chart legend, tooltip, comma, card version and read-only contract');

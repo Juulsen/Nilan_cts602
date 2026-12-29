@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Juulsen
 /* Nilan CTS602 dashboard. Writes go through number, select and button entities. */
-const NILAN_VERSION = '0.7.0';
+const NILAN_VERSION = '0.7.1';
 const NILAN_AUTHOR = 'Juulsen';
 const NILAN_STATIC = '/nilan_cts602-static/';
 const HISTORY_REFRESH_MS = 300000;
@@ -432,7 +432,7 @@ class NilanCard extends HTMLElement {
     const wrap = el('div', undefined, 'tabs');
     const nav = el('nav');
     for (const [id, da, en] of NilanSettings.TABS) {
-      const button = this.button(this.tr(da, en), () => { this.tab = id; this._confirm = null; this.render(); }, this.tab === id ? 'active' : '');
+      const button = this.button(this.tr(da, en), () => { this.tab = id; this._confirm = null; this._overlay = null; this.render(); }, this.tab === id ? 'active' : '');
       nav.append(button);
     }
     const fade = el('span', '›', 'tab-fade');
@@ -521,12 +521,13 @@ class NilanCard extends HTMLElement {
     row.append(el('p', this.tr(item.explain[0], item.explain[1]), 'explain'));
     row.append(el('p', `${this.tr('Område', 'Range')} ${item.range} · ${item.register}`, 'meta'));
     const current = this.currentValue(item);
-    const draft = this._draft[item.key];
+    const known = item.kind === 'button' || current != null;
+    const draft = known ? this._draft[item.key] : undefined;
     const shown = draft === undefined ? current : draft;
     row.append(this.control(item, shown));
     const status = el('p', this.tr(`Læst fra anlægget`, 'Read from the unit'), 'meta');
     status.dataset.live = item.key;
-    if (draft !== undefined && String(draft) !== String(current)) {
+    if (known && draft !== undefined && String(draft) !== String(current)) {
       const save = this.button(this.tr('Gem…', 'Save…'), () => this.openConfirm(item, draft), 'primary');
       if (!this.isAdmin()) save.disabled = true;
       row.append(save);
@@ -536,15 +537,15 @@ class NilanCard extends HTMLElement {
   }
   currentValue(item) {
     const match = this.find(item.key);
-    if (!match) return item.kind === 'number' ? item.min : item.options?.[0]?.[0];
-    if (item.kind === 'number') {
-      const value = this.num(item.key);
-      return value == null ? item.min : value;
-    }
+    if (!match) return null;
+    if (item.kind === 'number') return this.num(item.key);
     const state = String(match[1].state || '');
-    return state && state !== 'unknown' && state !== 'unavailable' ? state : item.options?.[0]?.[0];
+    return state && state !== 'unknown' && state !== 'unavailable' ? state : null;
   }
   control(item, shown) {
+    if (item.kind !== 'button' && this.currentValue(item) == null) {
+      return el('div', '—', 'readonly');
+    }
     if (!this.isAdmin() || item.kind === 'button') {
       if (item.kind === 'button') {
         const button = this.button(this.tr('Udfør…', 'Run…'), () => this.openConfirm(item, true), 'primary');
@@ -595,6 +596,7 @@ class NilanCard extends HTMLElement {
     return wrap;
   }
   labelOf(item, shown) {
+    if (shown == null || shown === '') return '—';
     if (item.kind === 'select') {
       const found = (item.options || []).find((option) => option[0] === shown);
       if (found) return this.tr(found[1], found[2]);
@@ -603,6 +605,7 @@ class NilanCard extends HTMLElement {
     return String(shown ?? '—');
   }
   openConfirm(item, next) {
+    if (item.kind !== 'button' && this.currentValue(item) == null) return;
     this._confirm = { item, next, accepted: false };
     this._helpItem = null;
     this.paintConfirm();
@@ -641,7 +644,7 @@ class NilanCard extends HTMLElement {
     }
     dialog.append(el('p', this.tr('Efter skrivning læses registret igen. Stemmer det ikke, vises fejlen, og den rigtige værdi beholdes.', 'After the write the register is read again. If it does not match, the error is shown and the real value stays.'), 'muted'));
     const actions = el('div', undefined, 'actions');
-    actions.append(this.button(this.tr('Annullér', 'Cancel'), () => { this._confirm = null; this.render(); }));
+    actions.append(this.button(this.tr('Annullér', 'Cancel'), () => { this._confirm = null; this._overlay = null; this.render(); }));
     const go = this.button(this.tr('Skriv og genlæs', 'Write and read back'), () => this.commit(item, next, risk), 'primary');
     actions.append(go);
     dialog.append(actions);
@@ -665,6 +668,7 @@ class NilanCard extends HTMLElement {
       const stamp = now.toLocaleTimeString(this.lang() === 'da' ? 'da-DK' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
       this._notice = { ok: true, text: this.tr(`Gemt og genlæst kl. ${stamp}: ${this.tr(item.name[0], item.name[1])}`, `Saved and read back at ${stamp}: ${item.name[1]}`) };
       this._confirm = null;
+      this._overlay = null;
       this._draft = {};
       this.render();
       return;
@@ -672,6 +676,7 @@ class NilanCard extends HTMLElement {
     if (!this._hass?.callService) {
       this._notice = { ok: false, text: this.tr('Entiteten findes ikke endnu. Genstart Home Assistant efter opdateringen.', 'The entity is not here yet. Restart Home Assistant after the update.') };
       this._confirm = null;
+      this._overlay = null;
       this.render();
       return;
     }
@@ -684,6 +689,7 @@ class NilanCard extends HTMLElement {
         if (!match) {
           this._notice = { ok: false, text: this.tr('Entiteten findes ikke endnu. Genstart Home Assistant efter opdateringen.', 'The entity is not here yet. Restart Home Assistant after the update.') };
           this._confirm = null;
+          this._overlay = null;
           this.render();
           return;
         }

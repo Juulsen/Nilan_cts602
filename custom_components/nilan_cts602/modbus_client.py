@@ -71,6 +71,10 @@ class NilanReadError(NilanModbusError):
     """A read failed after the configured retries."""
 
 
+class NilanTransportError(NilanReadError):
+    """The slave or the gateway did not answer. Further blocks this round will fail the same way."""
+
+
 class NilanWriteError(NilanModbusError):
     """A write was refused or the controller rejected it."""
 
@@ -231,10 +235,17 @@ class NilanModbusClient:
                 return values
         if isinstance(last_error, NilanConnectionError):
             raise last_error
-        raise NilanReadError(
+        message = (
             f"Read failed for {table} {address}..{address + count - 1} "
             f"on slave {self.device_id}"
-        ) from last_error
+        )
+        # A returned exception frame (illegal address) stays a block error.
+        # A timeout or a broken socket means the rest of this poll will fail too.
+        if isinstance(last_error, NilanReadError):
+            raise last_error
+        if isinstance(last_error, (TimeoutError, OSError, asyncio.TimeoutError, ModbusException)):
+            raise NilanTransportError(message) from last_error
+        raise NilanReadError(message) from last_error
 
     async def async_write_holding_register(
         self,
