@@ -121,14 +121,26 @@ The first time an administrator opens the card before a room entity is chosen, a
 
 ### Overview drawing
 
-The pictures below show the 0.5.0 drawing. Version 0.7.0 replaced it: on a wide card the unit is drawn as a cabinet with four airstreams and large value cards, and below 700 px the card uses a separate, simpler layout. Tapping a value opens its history.
-![Desktop, light](docs/images/nilan-desktop-light-0.5.0.png)
+The pictures below show the 0.7.1 **Overblik** card: on a wide layout the unit is drawn as a cabinet with four airstreams and large value cards, and below 700 px the card uses a separate, simpler layout. Tapping a value opens its history.
 
-![Desktop, dark](docs/images/nilan-desktop-dark-0.5.0.png)
+![Desktop, light](docs/images/nilan-desktop-light-0.7.1.png)
 
-![iPhone, light](docs/images/nilan-iphone-light-0.5.0.png)
+![Desktop, dark](docs/images/nilan-desktop-dark-0.7.1.png)
 
-![iPhone, dark](docs/images/nilan-iphone-dark-0.5.0.png)
+<details>
+<summary>Older screenshots (0.5.0 drawing and mobile)</summary>
+
+These images are from the earlier SVG-style drawing and are kept for reference only.
+
+![Desktop, light (0.5.0)](docs/images/nilan-desktop-light-0.5.0.png)
+
+![Desktop, dark (0.5.0)](docs/images/nilan-desktop-dark-0.5.0.png)
+
+![iPhone, light (0.5.0)](docs/images/nilan-iphone-light-0.5.0.png)
+
+![iPhone, dark (0.5.0)](docs/images/nilan-iphone-dark-0.5.0.png)
+
+</details>
 
 Every graph has a legend with the sensor name and the current value, for example `Ude 12,3 °C` when the language is Danish. A tap or hold shows every series at that time. The highest point on a graph is labelled. Decimal commas follow the language.
 
