@@ -8,7 +8,7 @@
 [![Validation](https://img.shields.io/github/actions/workflow/status/Juulsen/Nilan_cts602/validate.yaml?branch=main&label=HACS%20%2B%20Hassfest%20%2B%20tests)](https://github.com/Juulsen/Nilan_cts602/actions/workflows/validate.yaml)
 [![Home Assistant](https://img.shields.io/badge/Home_Assistant-2026.1.0%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![HACS custom repository](https://img.shields.io/badge/HACS-Custom_repository-41BDF5)](#installation)
-[![Project status](https://img.shields.io/badge/Status-0.7.1-orange)](#status-and-support)
+[![Project status](https://img.shields.io/badge/Status-0.7.2-orange)](#status-and-support)
 [![Local Modbus](https://img.shields.io/badge/Connection-Modbus_TCP_%7C_RTU-00897B)](#requirements)
 [![Languages](https://img.shields.io/badge/Languages-English_%7C_Dansk-blue)](#dashboard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -16,7 +16,7 @@
 
 **Read and adjust a Nilan Comfort 300 LR with a CTS602 controller from Home Assistant, including the counterflow exchanger, filter life, alarms and confirmed settings.**
 
-An independent community project by **Juulsen**, under active testing. Not developed, supported or endorsed by Nilan. Version 0.7.1 can write an allowlist of protocol 9 settings. Donations help support development and testing.
+An independent community project by **Juulsen**, under active testing. Not developed, supported or endorsed by Nilan. Version 0.7.2 can write an allowlist of protocol 9 settings. Donations help support development and testing.
 
 ## Dansk
 
@@ -29,7 +29,7 @@ Rumtemperaturen kan ikke skrives ind i regulatoren over Modbus. T15 er brugerpan
 Efter installation sættes dashboard-ressourcen til:
 
 ```text
-/nilan_cts602-static/nilan-card.js?v=0.7.1
+/nilan_cts602-static/nilan-card.js?v=0.7.2
 ```
 
 Behold kun én Nilan-ressource. Anlægget gemmes under **Indstillinger → Enheder og tjenester → Nilan CTS602 → Konfigurer**. Guiden spørger, før den gemmer, og den skriver ikke til CTS602.
@@ -88,7 +88,7 @@ Update through HACS, or replace the complete integration folder, then restart Ho
 Add this dashboard resource as a **JavaScript module**:
 
 ```text
-/nilan_cts602-static/nilan-card.js?v=0.7.1
+/nilan_cts602-static/nilan-card.js?v=0.7.2
 ```
 
 Add a manual card:
@@ -170,7 +170,7 @@ Serial is fixed at 19200 baud, 8 data bits, even parity, 1 stop bit, which is wh
 
 ## Status and support
 
-0.7.1 drops a register block after three failed polls, stops a silent slave at the first timeout, and lets reconfigure keep the same host, port and slave. After startup the integration rewrites an existing Nilan card resource to `/nilan_cts602-static/nilan-card.js?v=0.7.1`. 0.7.0 redraws the overview for desktop and mobile, and the card theme now defaults to `auto`. Reload the browser so it fetches the new file. 0.6.6 syncs the controller clock with one FC16 of all six words, sampled inside the gateway lock at the next whole second. The year may come back as four digits, and the seconds register keeps running, so the read-back is compared as a datetime with a few seconds of slack. 0.6.5 labels the controller's wall-clock digits with the Home Assistant time zone. A timestamp state is stored in UTC, so 20:39 in Europe/Copenhagen is `19:39+00:00`. An unused T2, T9 or T10 reading of exactly 0.0 °C stays unavailable, with no extra attribute, because Home Assistant hides attributes on an unavailable entity. 0.6.2 disables registry entities for equipment the plant does not have. `disabled_by` is `integration`. The rows are not deleted. 0.6.1 writes an allowlist of protocol 9 settings with function code 16. The card asks an administrator to confirm, then the integration reads the register back. Experimental registers stay off until that option is enabled. On startup a stored plant at version 1 is migrated to version 2. A Home Assistant restart is required.
+0.7.2 updates the README screenshots and uses absolute image URLs so they render in the Home Assistant Marketplace. After startup the integration rewrites an existing Nilan card resource to `/nilan_cts602-static/nilan-card.js?v=0.7.2`. 0.7.1 drops a register block after three failed polls, stops a silent slave at the first timeout, and lets reconfigure keep the same host, port and slave. After startup the integration rewrites an existing Nilan card resource to `/nilan_cts602-static/nilan-card.js?v=0.7.1`. 0.7.0 redraws the overview for desktop and mobile, and the card theme now defaults to `auto`. Reload the browser so it fetches the new file. 0.6.6 syncs the controller clock with one FC16 of all six words, sampled inside the gateway lock at the next whole second. The year may come back as four digits, and the seconds register keeps running, so the read-back is compared as a datetime with a few seconds of slack. 0.6.5 labels the controller's wall-clock digits with the Home Assistant time zone. A timestamp state is stored in UTC, so 20:39 in Europe/Copenhagen is `19:39+00:00`. An unused T2, T9 or T10 reading of exactly 0.0 °C stays unavailable, with no extra attribute, because Home Assistant hides attributes on an unavailable entity. 0.6.2 disables registry entities for equipment the plant does not have. `disabled_by` is `integration`. The rows are not deleted. 0.6.1 writes an allowlist of protocol 9 settings with function code 16. The card asks an administrator to confirm, then the integration reads the register back. Experimental registers stay off until that option is enabled. On startup a stored plant at version 1 is migrated to version 2. A Home Assistant restart is required.
 
 Issues: <https://github.com/Juulsen/Nilan_cts602/issues>
 

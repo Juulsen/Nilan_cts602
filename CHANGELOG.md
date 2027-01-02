@@ -4,6 +4,11 @@ All notable changes to **Nilan CTS602 by Juulsen** are documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/). During the pre-1.0 development phase, minor releases can add entities and dashboard behaviour while the hardware interface is being verified.
 
+## [0.7.2] - 2027-01-02
+
+- README: removed outdated screenshots; image links are now absolute so they render in the Home Assistant Marketplace. No code changes.
+- Dashboard resource: `/nilan_cts602-static/nilan-card.js?v=0.7.2`. `NILAN_VERSION` matches the manifest.
+
 ## [0.7.1] - 2026-12-29
 
 - A register block that fails is kept for two more polls. After three misses in a row the cached words are dropped, and the entities that depend on that block become unavailable. They recover on the next successful read. A write that needs a dropped holding register is refused, so a min/max pair is not checked against a stale neighbour.
